@@ -1,6 +1,6 @@
 # 📝 BO Forge Changelog
 
-## Unreleased
+## v3.5.0 - Corrections, Withdrawals, And Results Import
 
 - Add `bo-forge correct-observation` and `CampaignSession.correct_observation()`, which
   replace a wrongly recorded result or cost on an observed row. The provenance ledger
@@ -18,6 +18,8 @@
   refuse to load a managed campaign after its first import.
 - Correct `docs/CSV_SCHEMA.md`, which said a log can be resumed after manual edits; that
   holds only for campaigns without a provenance manifest.
+- Pushing a release tag now also uploads the wheel and sdist that the tag gate verified
+  to PyPI.
 
 ## v3.4.4 - Constraint Feasibility, Atomic Exports, And Starter Config
 

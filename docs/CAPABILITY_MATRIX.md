@@ -1,8 +1,8 @@
 # BO Forge Capability Matrix
 
-BO Forge v3.4.4 retains explicit bounded predictive diagnostics while keeping
-YAML/CSV schemas, suggestion algorithms, campaign combinations, and provenance
-contracts unchanged. Predictive evaluation has its own narrower scope below;
+BO Forge v3.5.0 adds commands that correct a recorded result, withdraw a suggested run,
+and import results from a CSV. YAML configs, CSV columns, suggestion algorithms, and
+campaign combinations are unchanged. Predictive evaluation has its own narrower scope below;
 support for a BO campaign combination does not imply evaluator support.
 v3.4.4 adds a feasible-pool fallback for constrained model-based suggestions and
 the `init-config` starter command; supported campaign combinations are unchanged.
