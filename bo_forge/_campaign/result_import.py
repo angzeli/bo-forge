@@ -153,14 +153,23 @@ class _ImportPlan:
     def _check_design(
         self, line: int, row_id: str, index: object, row: dict[str, str],
     ) -> None:
-        for variable in self.config.variables:
-            value = row.get(variable.name, "")
-            logged = self.df.at[index, variable.name]
-            if value and not _same_design_value(line, variable, value, logged):
-                raise LogValidationError(
-                    f"Results line {line}: '{variable.name}' is {value}, but row '{row_id}' "
-                    f"in the log has {logged}. Check that the result belongs to this row."
-                )
+        names = [name for name in ("stage", "replicate_group") if name in self.df.columns]
+        differs = [name for name in names
+                   if row.get(name) and row[name] != str(self.df.at[index, name])]
+        differs += [
+            variable.name for variable in self.config.variables
+            if row.get(variable.name) and not _same_design_value(
+                line, variable, row[variable.name], self.df.at[index, variable.name],
+            )
+        ]
+        if differs:
+            name = differs[0]
+            logged = self.df.at[index, name]
+            raise LogValidationError(
+                f"Results line {line}: '{name}' is {row[name]}, but row '{row_id}' in the "
+                f"log has {'no value' if _is_blank(logged) else logged}. Check that the "
+                "result belongs to this row."
+            )
 
     def _check_recorded_result(
         self, line: int, row_id: str, index: object, objectives: dict[str, float], cost: str,
@@ -184,6 +193,8 @@ class _ImportPlan:
         if not objectives:
             raise LogValidationError(f"Results line {line}: {label} has no result.")
         added: dict[str, object] = dict.fromkeys(self.df.columns, "")
+        # Keep values for variables the stage does not use, so validation refuses the row.
+        added |= {name: row.get(name, "") for name in self.config.variable_names}
         for variable in self._active_variables(row):
             value = row.get(variable.name, "")
             if not value:

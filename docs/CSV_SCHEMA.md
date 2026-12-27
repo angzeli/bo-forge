@@ -284,8 +284,9 @@ row_id,precursor_ratio,annealing_temperature,activity
 
 Each row does one of three things, shown by a preview before anything is written:
 
-- `fill`: `row_id` matches a suggested row, which becomes `observed`. Variable values may
-  be left out; if they are present they must agree with the logged design.
+- `fill`: `row_id` matches a suggested row, which becomes `observed`. Variable values,
+  `stage`, and `replicate_group` may be left out; if they are present they must agree with
+  the logged row.
 - `add`: any other row becomes a new `observed` row with `source=manual`. Every active
   variable needs a value, and a missing `row_id` is assigned.
 - `skip`: `row_id` matches a logged row, and the file has no result yet or the same result.

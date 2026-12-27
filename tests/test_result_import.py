@@ -29,6 +29,12 @@ def results(tmp_path, text):
     return path
 
 
+def structured(tmp_path):
+    config = tmp_path / "campaign.yaml"
+    config.write_bytes((ROOT / "configs/13_structured_campaign_core.yaml").read_bytes())
+    return CampaignSession.initialize(config, tmp_path / "campaign.csv")
+
+
 def test_import_fills_matching_rows_and_adds_the_rest(tmp_path):
     session, (first, second) = start(tmp_path)
     source = results(tmp_path, f"row_id,x,score\n{first},,71.2\n,0.5,10\nlab-7,0.25,3.5\n")
@@ -188,9 +194,7 @@ def test_repeats_of_one_design_share_a_replicate_group(tmp_path):
 
 
 def test_structured_rows_use_the_variables_of_their_stage(tmp_path):
-    config = tmp_path / "campaign.yaml"
-    config.write_bytes((ROOT / "configs/13_structured_campaign_core.yaml").read_bytes())
-    session = CampaignSession.initialize(config, tmp_path / "campaign.csv")
+    session = structured(tmp_path)
     stage = session.config.stages[0]
     active = [variable for variable in session.config.variables
               if variable.name in stage.variables]
@@ -207,6 +211,41 @@ def test_structured_rows_use_the_variables_of_their_stage(tmp_path):
 
     assert session.df["stage"].tolist() == [stage.name]
     assert len(session.observed_data()) == 1
+
+
+def test_added_rows_cannot_fill_variables_their_stage_does_not_use(tmp_path):
+    session = structured(tmp_path)
+    source = results(
+        tmp_path,
+        "stage,precursor_ratio,annealing_temperature,electrolyte,activity\nscreen,0.5,500,KOH,1\n",
+    )
+    before = snapshot(tmp_path)
+
+    with pytest.raises(
+        LogValidationError, match="line 2: .*inactive variable 'annealing_temperature'",
+    ):
+        session.import_results(source, apply=True)
+    assert snapshot(tmp_path) == before
+
+
+def test_a_result_must_name_the_stage_and_group_of_its_logged_row(tmp_path):
+    session = structured(tmp_path)
+    session.append_suggestions(session.suggest_next(batch_size=1, stage="screen"))
+    row_id = session.df["row_id"].iloc[0]
+    with pytest.raises(LogValidationError, match="line 2: 'stage' is refine, but row .* screen"):
+        session.import_results(results(tmp_path, f"row_id,stage,activity\n{row_id},refine,1\n"))
+    session.import_results(
+        results(tmp_path, f"row_id,stage,activity\n{row_id},screen,1\n"), apply=True,
+    )
+    assert session.df["status"].tolist() == ["observed"]
+
+    (tmp_path / "groups").mkdir()
+    session, (first, second) = start(tmp_path / "groups", write_replicate_config)
+    objective = session.config.objective.name
+    with pytest.raises(LogValidationError, match="line 2: 'replicate_group' is"):
+        session.import_results(results(
+            tmp_path, f"row_id,replicate_group,{objective}\n{first},{second},1\n",
+        ))
 
 
 def test_import_needs_a_current_log_and_a_ledger_that_can_record_it(tmp_path):
