@@ -65,6 +65,46 @@ def _optional_report_readers(session: CampaignSession) -> list[tuple[str, Any]]:
     return [(name, reader) for enabled, name, reader in options if enabled]
 
 
+def _campaign_kind_summary_rows(session: CampaignSession) -> list[tuple[str, object]]:
+    """Return the summary rows that apply only to some kinds of campaign."""
+    config = session.config
+    rows: list[tuple[str, object]] = []
+    if config.is_structured_campaign:
+        active_variables = "; ".join(
+            f"{stage.name}: {', '.join(stage.variables)}" for stage in config.stages
+        )
+        rows += [
+            ("structured_campaign", True),
+            ("stage_count", len(config.stages)),
+            ("stages", ", ".join(config.stage_names)),
+            ("stage_active_variables", active_variables),
+        ]
+    if config.fidelity is not None:
+        rows += [
+            ("multi_fidelity_campaign", True),
+            ("fidelity_variable", config.fidelity.variable),
+            ("target_fidelity", config.fidelity.target),
+            ("fidelity_fixed_cost", config.fidelity.fixed_cost),
+            ("fidelity_cost_weight", config.fidelity.fidelity_cost_weight),
+            ("qmfkg_num_fantasies", config.fidelity.num_fantasies),
+        ]
+    if config.context is not None:
+        rows += [
+            ("contextual_campaign", True),
+            ("context_variables", ", ".join(config.context_variable_names)),
+            ("decision_variables", ", ".join(config.decision_variable_names)),
+        ]
+    if config.bo.acquisition == "qlog_nei":
+        values = session.qlog_nei_summary().set_index("field")["value"].to_dict()
+        rows += [
+            ("qlog_nei_active_pending_rows", values["active_pending_rows"]),
+            ("qlog_nei_blocking_review_pending_rows", values["blocking_review_pending_rows"]),
+            ("qlog_nei_ready", values["ready_for_qlog_nei"]),
+            ("qlog_nei_x_pending_used", values["x_pending_used"]),
+        ]
+    return rows
+
+
 def _pending_next_action(session: CampaignSession) -> tuple[str, str, str]:
     if session.config.review.enabled and not session.review_queue().empty:
         return (

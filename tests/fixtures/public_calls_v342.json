@@ -319,6 +319,50 @@
       "required": true
     }
   ],
+  "CampaignSession.correct_observation": [
+    {
+      "default": null,
+      "kind": "POSITIONAL_OR_KEYWORD",
+      "name": "self",
+      "required": true
+    },
+    {
+      "default": null,
+      "kind": "POSITIONAL_OR_KEYWORD",
+      "name": "row_id",
+      "required": true
+    },
+    {
+      "default": "None",
+      "kind": "POSITIONAL_OR_KEYWORD",
+      "name": "objective_value",
+      "required": false
+    },
+    {
+      "default": "None",
+      "kind": "POSITIONAL_OR_KEYWORD",
+      "name": "objective_values",
+      "required": false
+    },
+    {
+      "default": "None",
+      "kind": "POSITIONAL_OR_KEYWORD",
+      "name": "actual_cost",
+      "required": false
+    },
+    {
+      "default": null,
+      "kind": "KEYWORD_ONLY",
+      "name": "reason",
+      "required": true
+    },
+    {
+      "default": "None",
+      "kind": "KEYWORD_ONLY",
+      "name": "expected_log_fingerprint",
+      "required": false
+    }
+  ],
   "CampaignSession.cost_summary": [
     {
       "default": null,

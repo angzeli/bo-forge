@@ -106,6 +106,10 @@ Schema v2 also records `adopt`, `migrate`, `accept_config`, and `fork`. It adds
 An adopted ledger begins with `adopt`; a child ledger begins with `fork`. Neither
 fabricates historical initialization, suggestion, review, or observation events.
 
+Schema v2 also records `correct_observation`, whose metadata holds the reason and the
+previous and corrected value of every changed cell. BO Forge v3.4.4 and earlier do not
+know this operation and refuse to load a campaign after its first correction.
+
 Each event has a monotonic sequence, UUID, UTC timestamp, ordered affected row IDs,
 previous/resulting log hashes, environment ID, and bounded operation metadata. Dry-run
 suggestions, validation, summaries, reports, plots, and other reads do not create events.

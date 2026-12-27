@@ -107,6 +107,34 @@ def _register_mutation_commands(subparsers: argparse._SubParsersAction) -> None:
         help="Optional observed experiment cost for cost-aware campaigns.",
     )
     mark_parser.set_defaults(handler=_cmd_mark_observed)
+    _register_row_change_commands(subparsers)
+
+
+def _register_row_change_commands(subparsers: argparse._SubParsersAction) -> None:
+    """Register changes to rows that are already in the log."""
+    correct_parser = subparsers.add_parser(
+        "correct-observation",
+        help="Correct a recorded result and keep the old value in the ledger.",
+    )
+    _add_config_log_arguments(correct_parser)
+    correct_parser.add_argument("--row-id", required=True, help="Observed row_id to correct.")
+    correct_parser.add_argument(
+        "--objective-value", type=float, help="Correct objective value in user-facing units.",
+    )
+    correct_parser.add_argument(
+        "--objective",
+        action="append",
+        default=[],
+        metavar="NAME=VALUE",
+        help="Correct multi-objective value; repeat for each objective to change.",
+    )
+    correct_parser.add_argument(
+        "--actual-cost", type=float, help="Correct experiment cost for cost-aware campaigns.",
+    )
+    correct_parser.add_argument(
+        "--reason", required=True, help="One-line reason kept in the provenance ledger.",
+    )
+    correct_parser.set_defaults(handler=_cmd_correct_observation)
 
 
 def _cmd_init_config(args: argparse.Namespace) -> int:
@@ -259,6 +287,19 @@ def _cmd_mark_observed(args: argparse.Namespace) -> int:
             actual_cost=args.actual_cost,
         )
     print(f"Marked row {args.row_id} as observed in campaign log: {args.log}")
+    return 0
+
+
+def _cmd_correct_observation(args: argparse.Namespace) -> int:
+    campaign = _load_session(args)
+    campaign.correct_observation(
+        args.row_id,
+        objective_value=args.objective_value,
+        objective_values=_parse_cli_objective_values(args.objective) or None,
+        actual_cost=args.actual_cost,
+        reason=args.reason,
+    )
+    print(f"Corrected row {args.row_id} in campaign log: {args.log}")
     return 0
 
 
