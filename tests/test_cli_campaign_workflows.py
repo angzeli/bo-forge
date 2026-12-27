@@ -74,8 +74,8 @@ def test_suggest_with_pending_suggestions_returns_hint_without_mutating_csv(
     assert "Error:" in captured.err
     assert "unresolved status='suggested'" in captured.err
     assert (
-        "Hint: Resolve pending suggestions or review the campaign state before "
-        "requesting new suggestions."
+        "Hint: Record results with mark-observed, or close a run that will not "
+        "finish with withdraw."
         in captured.err
     )
     assert log_path.read_text(encoding="utf-8") == before_csv

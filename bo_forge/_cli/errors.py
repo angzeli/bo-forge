@@ -59,6 +59,11 @@ def _suggestion_error_hint(message: str) -> str:
             "Hint: Relax restrictive constraints or bo.min_normalized_distance, or "
             "check whether existing rows already cover the feasible design space."
         )
+    if "unresolved status='suggested' rows" in message:
+        return (
+            "Hint: Record results with mark-observed, or close a run that will not "
+            "finish with withdraw."
+        )
     if "review_status='pending'" in message and "qLogNEI" in message:
         return (
             "Hint: qLogNEI can use accepted suggestions as X_pending, but rows "

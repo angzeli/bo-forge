@@ -88,7 +88,7 @@ Expected shape:
 
 ```text
 Error: Cannot generate new suggestions while unresolved status='suggested' rows exist ...
-Hint: Resolve pending suggestions or review the campaign state before requesting new suggestions.
+Hint: Record results with mark-observed, or close a run that will not finish with withdraw.
 ```
 
 Fix: run the suggested experiment and mark that row observed before requesting more suggestions.

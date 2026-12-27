@@ -94,6 +94,22 @@ def accepted_pending_estimated_cost(config: CampaignConfig, df: pd.DataFrame) ->
     return float(total)
 
 
+def withdrawn_actual_cost(config: CampaignConfig, df: pd.DataFrame) -> float:
+    """Return cost recorded on withdrawn rows; without a recorded cost a row counts as zero."""
+    if config.cost is None or df.empty:
+        return 0.0
+    recorded = df.loc[df["status"] == "withdrawn", "cost_actual"]
+    return float(sum(
+        _non_negative_float(value, "cost_actual") for value in recorded if not _is_blank(value)
+    ))
+
+
+def withdrawn_cost_rows(config: CampaignConfig, df: pd.DataFrame) -> list[tuple[str, object]]:
+    """Return the summary row explaining withdrawn cost, only when there is some."""
+    cost = withdrawn_actual_cost(config, df)
+    return [("withdrawn_cost", cost)] if cost else []
+
+
 def budget_remaining(config: CampaignConfig, df: pd.DataFrame) -> float | None:
     """Return remaining budget, or None when no budget is configured."""
     if config.cost is None or config.cost.budget is None:
@@ -102,6 +118,7 @@ def budget_remaining(config: CampaignConfig, df: pd.DataFrame) -> float | None:
         config.cost.budget
         - observed_effective_cost(config, df)
         - accepted_pending_estimated_cost(config, df)
+        - withdrawn_actual_cost(config, df)
     )
 
 

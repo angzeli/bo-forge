@@ -27,6 +27,7 @@ from bo_forge.costs import (
     accepted_pending_estimated_cost,
     budget_remaining,
     observed_effective_cost,
+    withdrawn_cost_rows,
 )
 from bo_forge.logs import _session_log_fingerprint
 from bo_forge.logs import (
@@ -172,6 +173,7 @@ class CampaignSession:
                         "accepted_pending_estimated_cost",
                         accepted_pending_estimated_cost(self.config, self.df),
                     ),
+                    *withdrawn_cost_rows(self.config, self.df),
                     ("budget_remaining", budget_remaining(self.config, self.df)),
                 ]
             )
@@ -324,6 +326,7 @@ class CampaignSession:
             rows = [
                 ("total_observed_cost", observed_effective_cost(self.config, self.df)),
                 ("accepted_pending_cost", accepted_pending_estimated_cost(self.config, self.df)),
+                *withdrawn_cost_rows(self.config, self.df),
                 ("budget", self.config.cost.budget),
                 ("budget_remaining", budget_remaining(self.config, self.df)),
                 ("current_hypervolume", pareto_values.get("hypervolume")),
@@ -335,6 +338,7 @@ class CampaignSession:
         rows = [
             ("total_observed_cost", observed_effective_cost(self.config, self.df)),
             ("accepted_pending_cost", accepted_pending_estimated_cost(self.config, self.df)),
+            *withdrawn_cost_rows(self.config, self.df),
             ("budget", self.config.cost.budget),
             ("budget_remaining", budget_remaining(self.config, self.df)),
             ("best_observed_objective", best_value),
@@ -627,6 +631,27 @@ class CampaignSession:
             reason=reason,
             objective_value=objective_value,
             objective_values=objective_values,
+            actual_cost=actual_cost,
+            expected_log_fingerprint=self._mutation_fingerprint(expected_log_fingerprint),
+        )
+        return self._reload_after_mutation()
+
+    def withdraw_suggestion(
+        self,
+        row_id: str,
+        actual_cost: float | None = None,
+        *,
+        reason: str,
+        expected_log_fingerprint: str | None = None,
+    ) -> pd.DataFrame:
+        """Close one suggested run without a result, reload, and return the refreshed log."""
+        from bo_forge._campaign.row_changes import withdraw_suggestion
+
+        withdraw_suggestion(
+            self.log_path,
+            row_id,
+            config=self.config,
+            reason=reason,
             actual_cost=actual_cost,
             expected_log_fingerprint=self._mutation_fingerprint(expected_log_fingerprint),
         )

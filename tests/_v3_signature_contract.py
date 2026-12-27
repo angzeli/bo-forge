@@ -103,4 +103,5 @@ SESSION_METHOD_NAMES = {
     "suggestion_quality",
     "summary",
     "validate",
+    "withdraw_suggestion",
 }

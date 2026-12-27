@@ -136,6 +136,20 @@ def _register_row_change_commands(subparsers: argparse._SubParsersAction) -> Non
     )
     correct_parser.set_defaults(handler=_cmd_correct_observation)
 
+    withdraw_parser = subparsers.add_parser(
+        "withdraw",
+        help="Close a suggested run that will not get a result.",
+    )
+    _add_config_log_arguments(withdraw_parser)
+    withdraw_parser.add_argument("--row-id", required=True, help="Suggested row_id to close.")
+    withdraw_parser.add_argument(
+        "--actual-cost", type=float, help="Cost already spent, counted against the budget.",
+    )
+    withdraw_parser.add_argument(
+        "--reason", required=True, help="One-line reason kept in the provenance ledger.",
+    )
+    withdraw_parser.set_defaults(handler=_cmd_withdraw)
+
 
 def _cmd_init_config(args: argparse.Namespace) -> int:
     from bo_forge._cli.starter_config import EXAMPLE_CONFIGS_URL, STARTER_CONFIG_YAML
@@ -300,6 +314,13 @@ def _cmd_correct_observation(args: argparse.Namespace) -> int:
         reason=args.reason,
     )
     print(f"Corrected row {args.row_id} in campaign log: {args.log}")
+    return 0
+
+
+def _cmd_withdraw(args: argparse.Namespace) -> int:
+    campaign = _load_session(args)
+    campaign.withdraw_suggestion(args.row_id, actual_cost=args.actual_cost, reason=args.reason)
+    print(f"Withdrew row {args.row_id} in campaign log: {args.log}")
     return 0
 
 

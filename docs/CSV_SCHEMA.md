@@ -61,7 +61,7 @@ row_id,iteration,status,source,precursor_ratio,annealing_temperature,activity,pr
 | --- | --- | --- |
 | `row_id` | Yes | Unique row identifier. Suggestions keep the same `row_id` when marked observed. |
 | `iteration` | Yes | Non-negative integer campaign iteration. New suggestions use the next iteration. |
-| `status` | Yes | Either `suggested` or `observed`. |
+| `status` | Yes | One of `suggested`, `observed`, or `withdrawn`. |
 | `source` | Yes | One of `manual`, `sobol`, `random`, `log_ei`, `qlog_ei`, `qlog_nei`, `cost_log_ei`, `qmf_kg`, `qlog_ehvi`, `qlog_nehvi`, or `cost_qlog_ehvi` where supported by the config. |
 | `stage` | If `stages:` configured | One configured stage name. Structured logs place this column immediately after `source`. |
 | `review_status` | If review enabled | One of `pending`, `accepted`, `rejected`, or `deferred`. |
@@ -72,7 +72,7 @@ row_id,iteration,status,source,precursor_ratio,annealing_temperature,activity,pr
 | objective column | Yes | The configured objective name, such as `activity` or `defect_rate`. |
 | objective columns | Multi-objective only | The configured objective names, in YAML order. Observed rows must fill every objective value. |
 | `cost_estimate` | If cost configured | Optional finite non-negative estimated cost. If filled, it must match the deterministic cost expression. Generated suggestions fill this column. |
-| `cost_actual` | If cost configured | Optional finite non-negative realised cost entered when marking observed. |
+| `cost_actual` | If cost configured | Optional finite non-negative realised cost entered when marking observed or withdrawing. |
 | `predicted_mean` | Yes | Optional model prediction for suggested model-based rows. Blank is allowed. |
 | `predicted_std` | Yes | Optional posterior standard deviation. Blank is allowed. |
 | `acquisition` | Yes | Optional acquisition value. Blank is allowed. |
@@ -106,6 +106,14 @@ Observed rows:
 - Rows that started as suggestions keep their original `row_id`, `iteration`, `source`, and variable values.
 - For review-enabled campaigns, observed rows must have `review_status=accepted`.
 - For cost-aware campaigns, `cost_actual` may be filled when the experiment is marked observed.
+
+Withdrawn rows:
+
+- `status` must be `withdrawn`, set by `CampaignSession.withdraw_suggestion()` or `bo-forge withdraw` when a suggested run will not get a result.
+- The objective cell must be blank. The row stays in the log but is left out of the model.
+- Withdrawn rows do not block new suggestions. Their designs are still duplicate-protected, like rejected rows, so BO Forge does not suggest them again.
+- `cost_actual` counts against the campaign budget when it is filled.
+- BO Forge v3.4.4 and earlier refuse a log that contains a withdrawn row.
 
 If `review` is not enabled, review columns are unsupported extras. If `cost` is not configured, cost and utility columns are unsupported extras. If `replicates` is not enabled, replicate columns are unsupported extras.
 
@@ -316,7 +324,7 @@ Allowed decisions are `accept`, `reject`, and `defer`.
 
 ## ⬜ Blank Values
 
-Blank objective values are valid only for `status=suggested`.
+Blank objective values are valid only for `status=suggested` and `status=withdrawn`.
 
 Blank `predicted_mean`, `predicted_std`, and `acquisition` values are allowed because Sobol/manual rows may not have model predictions.
 
@@ -361,7 +369,8 @@ For review-enabled campaigns, blocking behavior is review-aware:
 - non-review campaigns: any `status=suggested` row blocks new suggestions;
 - review-enabled LogEI/qLogEI/qLogEHVI/qMFKG campaigns: `review_status=pending` and `review_status=accepted` suggestions block new suggestions;
 - review-enabled qLogNEI/qLogNEHVI campaigns: `review_status=pending` blocks, while `review_status=accepted` becomes an active pending design passed to the acquisition as `X_pending`;
-- `review_status=rejected` and `review_status=deferred` suggestions stay auditable and duplicate-protected, but do not block new suggestions.
+- `review_status=rejected` and `review_status=deferred` suggestions stay auditable and duplicate-protected, but do not block new suggestions;
+- `status=withdrawn` rows never block new suggestions.
 
 For cost-aware campaigns, budget accounting uses:
 

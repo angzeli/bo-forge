@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
 import pandas as pd
@@ -35,15 +35,10 @@ def correct_observation(
     expected_log_fingerprint: str | None = None,
 ) -> None:
     """Replace recorded results on one observed row, keeping the old values in the ledger."""
-    path = _canonical_log_path(log_path)
     reason = _one_line_reason(reason)
     corrected = _corrected_cells(row_id, config, objective_value, objective_values, actual_cost)
-    with _campaign_log_lock(path):
-        expected_managed = _assert_expected_log_fingerprint(path, expected_log_fingerprint)
-        _require_v2_ledger(path, "correct_observation")
-        df = _read_csv(path)
-        _validate_structural_log(df)
-        validate_campaign_data(config, df)
+
+    def edit(df: pd.DataFrame) -> dict[str, object]:
         index = _row_index(df, row_id, action="correct", status="observed")
         previous = {
             column: None if _is_blank(df.at[index, column]) else float(df.at[index, column])
@@ -58,15 +53,60 @@ def correct_observation(
             raise LogWriteError(f"Row '{row_id}' already records these values.")
         for column in changes:
             _set_cell(df, index, column, corrected[column])
+        return {"reason": reason, "changes": changes}
+
+    _change_row(log_path, row_id, config, "correct_observation", expected_log_fingerprint, edit)
+
+
+def withdraw_suggestion(
+    log_path: str | Path,
+    row_id: str,
+    *,
+    config: CampaignConfig,
+    reason: str,
+    actual_cost: float | None = None,
+    expected_log_fingerprint: str | None = None,
+) -> None:
+    """Close one suggested row that will not get a result, keeping it in the log."""
+    reason = _one_line_reason(reason)
+    cost_text = _cost_text(row_id, config, actual_cost)
+
+    def edit(df: pd.DataFrame) -> dict[str, object]:
+        index = _row_index(df, row_id, action="withdraw", status="suggested")
+        df.at[index, "status"] = "withdrawn"
+        if cost_text is not None:
+            _set_cell(df, index, "cost_actual", cost_text)
+        return {"reason": reason, "actual_cost_recorded": cost_text is not None}
+
+    _change_row(log_path, row_id, config, "withdraw_suggestion", expected_log_fingerprint, edit)
+
+
+def _change_row(
+    log_path: str | Path,
+    row_id: str,
+    config: CampaignConfig,
+    operation: str,
+    expected_log_fingerprint: str | None,
+    edit: Callable[[pd.DataFrame], dict[str, object]],
+) -> None:
+    """Apply an in-place edit under the log lock and record the metadata it returns."""
+    path = _canonical_log_path(log_path)
+    with _campaign_log_lock(path):
+        expected_managed = _assert_expected_log_fingerprint(path, expected_log_fingerprint)
+        _require_v2_ledger(path, operation)
+        df = _read_csv(path)
+        _validate_structural_log(df)
+        validate_campaign_data(config, df)
+        metadata = edit(df)
         _validate_structural_log(df)
         validate_campaign_data(config, df)
         _write_campaign_log(
             path,
             df,
             config=config,
-            operation="correct_observation",
+            operation=operation,
             affected_row_ids=[row_id],
-            metadata={"reason": reason, "changes": changes},
+            metadata=metadata,
             expected_managed=expected_managed,
         )
 
@@ -98,17 +138,22 @@ def _corrected_cells(
         name: format_csv_float(_finite_objective_value(row_id, name, value))
         for name, value in objective_values.items()
     }
-    cost_text = _parse_actual_cost(row_id, actual_cost)
+    cost_text = _cost_text(row_id, config, actual_cost)
     if cost_text is not None:
-        if config.cost is None:
-            raise LogWriteError(
-                f"Cannot record actual_cost for row '{row_id}' because the campaign has no "
-                "cost section."
-            )
         corrected["cost_actual"] = cost_text
     if not corrected:
         raise LogWriteError("Nothing to correct: pass an objective value or actual cost.")
     return corrected
+
+
+def _cost_text(row_id: str, config: CampaignConfig, actual_cost: float | None) -> str | None:
+    cost_text = _parse_actual_cost(row_id, actual_cost)
+    if cost_text is not None and config.cost is None:
+        raise LogWriteError(
+            f"Cannot record actual_cost for row '{row_id}' because the campaign has no "
+            "cost section."
+        )
+    return cost_text
 
 
 def _one_line_reason(reason: str) -> str:

@@ -1,4 +1,4 @@
-"""Ledger-backed corrections to rows that are already in a managed campaign log."""
+"""Ledger-backed corrections and withdrawals of rows in a managed campaign log."""
 
 from __future__ import annotations
 
@@ -6,13 +6,20 @@ import pytest
 
 from bo_forge._campaign import provenance as io
 from bo_forge.cli import run
-from bo_forge.errors import LogConflictError, LogWriteError
+from bo_forge.errors import (
+    LogConflictError,
+    LogValidationError,
+    LogWriteError,
+    SuggestionError,
+)
 from bo_forge.session import CampaignSession
+from bo_forge.validation import validate_campaign_data
 from tests._cli_support import (
     base_args,
     write_config,
     write_cost_review_config,
     write_multi_objective_cost_config,
+    write_replicate_config,
 )
 
 
@@ -185,3 +192,112 @@ def test_cli_points_from_mark_observed_to_the_correction(tmp_path, capsys):
     assert captured.err == ""
     row = session.reload().set_index("row_id").loc[row_id]
     assert (float(row["score"]), float(row["cost_actual"])) == (71.2, 2.5)
+
+
+def fields(table):
+    return dict(zip(table["field"], table["value"], strict=True))
+
+
+def test_withdrawn_run_unblocks_the_campaign_and_stays_out_of_the_model(tmp_path):
+    session, (first, second) = start(tmp_path)
+    session.mark_observed(first, 1.0)
+    session.mark_observed(second, 2.0)
+    session.append_suggestions(session.suggest_next())
+    failed = session.pending_suggestions().iloc[0]
+    with pytest.raises(SuggestionError, match="unresolved status='suggested'"):
+        session.suggest_next()
+
+    df = session.withdraw_suggestion(failed["row_id"], reason="Reactor seal failed")
+
+    row = df.set_index("row_id").loc[failed["row_id"]]
+    assert (row["status"], row["score"], row["x"]) == ("withdrawn", "", failed["x"])
+    assert session.observed_data()["row_id"].tolist() == [first, second]
+    assert session.pending_suggestions().empty
+    assert session.campaign_status() == "ready_for_bo"
+    assert fields(session.summary())["withdrawn_rows"] == 1
+    event = io.load_manifest(session.log_path)["events"][-1]
+    assert (event["operation"], event["affected_row_ids"]) == (
+        "withdraw_suggestion", [failed["row_id"]],
+    )
+    assert event["metadata"] == {"reason": "Reactor seal failed", "actual_cost_recorded": False}
+
+    replacement = session.suggest_next()
+    assert float(replacement["x"].iloc[0]) != float(failed["x"])
+    session.append_suggestions(replacement)
+    assert fields(session.model_summary())[""] == 2
+
+
+def test_withdrawal_is_final(tmp_path):
+    session, (row_id, _) = start(tmp_path)
+    session.withdraw_suggestion(row_id, reason="No material left")
+    before = snapshot(tmp_path)
+
+    for change in (
+        lambda: session.withdraw_suggestion(row_id, reason="again"),
+        lambda: session.mark_observed(row_id, 1),
+        lambda: session.correct_observation(row_id, 1, reason="typo"),
+    ):
+        with pytest.raises(LogWriteError, match="status is 'withdrawn'"):
+            change()
+    assert snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize("decision", ["pending", "accept", "reject", "defer"])
+def test_withdrawal_ignores_the_review_decision(tmp_path, decision):
+    session = CampaignSession.initialize(
+        write_cost_review_config(tmp_path / "campaign.yaml"), tmp_path / "campaign.csv",
+    )
+    session.append_suggestions(session.suggest_next(batch_size=1))
+    row_id = session.df["row_id"].iloc[0]
+    if decision != "pending":
+        session.review_suggestion(row_id, decision)
+
+    session.withdraw_suggestion(row_id, reason="Cancelled")
+
+    assert session.review_queue().empty
+    assert session.campaign_status() == "ready_for_initial_design"
+
+
+def test_only_a_recorded_cost_counts_against_the_budget(tmp_path):
+    session, (failed, cancelled) = start(tmp_path, write_cost_review_config)
+
+    session.withdraw_suggestion(cancelled, reason="Never started")
+    session.withdraw_suggestion(failed, 2.5, reason="Failed halfway")
+
+    summary = fields(session.cost_summary())
+    assert summary["withdrawn_cost"] == 2.5
+    assert summary["accepted_pending_cost"] == 0
+    assert summary["budget_remaining"] == 7.5
+    assert fields(session.summary())["budget_remaining"] == 7.5
+
+
+def test_withdrawn_replicate_keeps_its_group_and_index(tmp_path):
+    session, (first, second) = start(tmp_path, write_replicate_config)
+    session.mark_observed(first, 1.0)
+    session.withdraw_suggestion(second, reason="Sample contaminated")
+
+    assert session.replicate_summary()["replicate_group"].tolist() == [first]
+    assert set(session.suggest_next()["replicate_group"]).isdisjoint({first, second})
+
+
+def test_a_withdrawn_row_cannot_hold_a_result(tmp_path):
+    session, (row_id, _) = start(tmp_path)
+    session.withdraw_suggestion(row_id, reason="Failed")
+    df = session.df.copy()
+    df["score"] = df["score"].astype(object)
+    df.loc[df["row_id"] == row_id, "score"] = 3
+
+    with pytest.raises(LogValidationError, match="status='withdrawn' but objective 'score'"):
+        validate_campaign_data(session.config, df)
+
+
+def test_withdraw_command_reports_and_records(tmp_path, capsys):
+    session, (row_id, _) = start(tmp_path, write_cost_review_config)
+    common = [*base_args(session.config_path, session.log_path), "--row-id", row_id]
+
+    assert run(["withdraw", *common, "--actual-cost", "2", "--reason", "Power cut"]) == 0
+    captured = capsys.readouterr()
+    assert captured.out == f"Withdrew row {row_id} in campaign log: {session.log_path}\n"
+    assert captured.err == ""
+    row = session.reload().set_index("row_id").loc[row_id]
+    assert (row["status"], float(row["cost_actual"])) == ("withdrawn", 2)

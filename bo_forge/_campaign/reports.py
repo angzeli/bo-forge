@@ -69,6 +69,9 @@ def _campaign_kind_summary_rows(session: CampaignSession) -> list[tuple[str, obj
     """Return the summary rows that apply only to some kinds of campaign."""
     config = session.config
     rows: list[tuple[str, object]] = []
+    withdrawn = int((session.df["status"] == "withdrawn").sum())
+    if withdrawn:
+        rows.append(("withdrawn_rows", withdrawn))
     if config.is_structured_campaign:
         active_variables = "; ".join(
             f"{stage.name}: {', '.join(stage.variables)}" for stage in config.stages
