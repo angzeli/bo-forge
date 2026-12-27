@@ -224,7 +224,7 @@ def test_withdrawn_run_unblocks_the_campaign_and_stays_out_of_the_model(tmp_path
     replacement = session.suggest_next()
     assert float(replacement["x"].iloc[0]) != float(failed["x"])
     session.append_suggestions(replacement)
-    assert fields(session.model_summary())[""] == 2
+    assert fields(session.model_summary())["observed_rows_used_for_fitting"] == 2
 
 
 def test_withdrawal_is_final(tmp_path):
