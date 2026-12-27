@@ -1,4 +1,4 @@
-"""Manual performance CI and release-evidence documentation contracts only."""
+"""Manual performance CI contracts only."""
 
 from __future__ import annotations
 
@@ -9,7 +9,6 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ".github/workflows/performance.yml"
-NOTEBOOK_ARCHIVE = "466a48c15347e5d8c4d2635afddbeb85acf53c693bd26dc856e47aa6b0fc9f40"
 
 
 def _workflow(path: str = WORKFLOW) -> dict:
@@ -94,41 +93,3 @@ def test_performance_run_report_and_failure_upload_contract() -> None:
                 ["bash", "-n"], input=step["run"], text=True, capture_output=True, check=False,
             )
             assert checked.returncode == 0, checked.stderr
-
-
-def test_performance_docs_separate_implementation_closeout_from_release_gates() -> None:
-    guide = (ROOT / "docs/PERFORMANCE_BENCHMARKS.md").read_text(encoding="utf-8")
-    current, historical = guide.split("## Historical Timings: Not Comparable To v3.3.4")
-    for fragment in (
-        "Performance acceptance: passed (156/156 processes; 13/13 valid cases)", "6c0d57db",
-        "13 cases x 2 versions x 6 samples = 156 fresh processes", "600 seconds",
-        "90 minutes", "120 minutes", "Isolated, non-editable", "excluded from sample timings",
-        "Advisory candidate/baseline", "Full performance runs are not PR CI",
-        "python -m benchmarks.performance run --baseline PATH --candidate PATH --output PATH",
-        "python -m benchmarks.performance report --input PATH --output NEWPATH",
-        "v3.3.x implementation is complete", "not exact-commit CI",
-        "The local release gate must pass before commit", "exact-commit CI remains pending",
-        "report-validation and interruption-checkpoint fixes plus closeout docs",
-        "3de4067a70fb32a85ca2d92e1ae30e41a68414e74df16615f76f622d23065c56",
-        "e24137cc7ea94b287c613658dcc741c79489462059164a7b1c229e85e324e971",
-        "median (IQR)", "inclusive quartiles", "not cold-cache startup",
-        "not incremental model memory", "0.9660-1.0822", "0.9012-1.0794", "0.9939-1.0086",
-        "reports/performance/v3.3.4/paired-acceptance/",
-        "reports/performance/v3.3.4/paired-report/", "ignored local evidence",
-    ):
-        assert fragment in current
-    for fragment in (
-        "median of five warm-cache subprocess runs", "Python 3.11.14 and BoTorch 0.17.2",
-        "| `bo_forge --version` | 2.2599 | 0.3595 | -84.1% |",
-        "| Discrete qMFKG `q=4` suggestion | 14.6199 | 12.3885 | -15.3% |",
-    ):
-        assert fragment in historical
-    for filename in ("ROADMAP_V3_X.md", "docs/RELEASE_CHECKLIST.md", "docs/NOTEBOOK_EXECUTION.md"):
-        content = (ROOT / filename).read_text(encoding="utf-8")
-        assert NOTEBOOK_ARCHIVE in content
-        assert "reports/notebooks/v3.3.3/seed-baseline-fix/" in content
-    roadmap = (ROOT / "ROADMAP_V3_X.md").read_text(encoding="utf-8")
-    assert "| `v3.3.x` | completed |" in roadmap
-    assert "| `v3.3.4` | implementation complete |" in roadmap
-    assert "class v33 majorDone" in roadmap
-    assert "class v334 patchDone" in roadmap

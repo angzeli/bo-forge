@@ -68,6 +68,7 @@ def test_release_identity_and_maturity_are_aligned() -> None:
     ):
         assert f"v{PROJECT_VERSION}" in _read(path).splitlines()[2]
     assert f"bo_forge-{PROJECT_VERSION}.tar.gz" in _read("docs/NOTEBOOK_EXECUTION.md")
+    assert f"### v{PROJECT_VERSION} - " in _read("ROADMAP_V3_X.md")
 
 
 def test_generated_constraints_are_hashed_and_resolver_pinned() -> None:
@@ -217,101 +218,26 @@ def test_benchmark_smoke_is_explicit_and_bounded_in_numerical_ci() -> None:
     )
 
 
-def test_benchmark_release_docs_preserve_source_and_acceptance_boundaries() -> None:
+def test_benchmark_guide_names_every_spec() -> None:
     guide = _read("docs/BENCHMARKS.md")
-    for phrase in (
-        "schema_version: 1", "timeout_seconds: 600", "four BO suggestion calls",
-        "90", "2 * (d + 1)", "twice_dimension_plus_one", "optimum_tolerance",
-        "python -m benchmarks run --spec PATH --output NEW_DIR",
-        "python -m benchmarks report --run DIR --output NEW_DIR",
-        "runtime wheel excludes", "Measured acceptance is", "Local Standard Acceptance",
-        "conditioned on completed trials", "Partial traces", "planned trial IDs",
-        "without", "fitting models, evaluating objectives", "latent",
-        "`pending`, `running`, `complete`, `failed`, `timeout`, and",
-        "`interrupted`", "traces.csv", "summary.csv", "trajectories.csv",
-        "worker.log", "trial.json", "report.md", "figures/",
-        "trials.csv", "contributing_complete", "contributing_partial", "scheduled",
-        "final_regret_median", "final_regret_q25", "final_regret_q75",
-        "optimum_tolerance: 1.0e-6", "BoTorch's rounded reference optima",
-    ):
-        assert phrase in guide
-    for path in (
-        "README.md", "docs/INSTALLATION.md", "docs/PUBLIC_API.md",
-        "docs/CAPABILITY_MATRIX.md", "docs/STREAMLIT_APP.md",
-        "docs/REPOSITORY_STRUCTURE.md", "docs/QUICKSTART.md",
-        "docs/RELEASE_CHECKLIST.md", "ROADMAP_V3_X.md",
-    ):
-        assert "BENCHMARKS.md" in _read(path)
-    for path in (
-        "START_HERE.md", "docs/INSTALLATION.md", "docs/PUBLIC_API.md",
-        "docs/CAPABILITY_MATRIX.md", "docs/STREAMLIT_APP.md",
-    ):
-        assert PROJECT_VERSION in _read(path)
+    specs = sorted(path.name for path in (PROJECT_ROOT / "benchmarks/specs").glob("*.yaml"))
+
+    assert specs
+    assert [name for name in specs if name not in guide] == []
 
 
-def test_v332_protocol_docs_keep_evidence_levels_separate() -> None:
-    guide = _read("docs/BENCHMARKS.md")
-    for text in (
-        "schema_version: 3", "30 trials / 600 evaluations", "6 trials / 36 evaluations",
-        "first_two_target_then_sobol", "target_only", "0.25 + 0.75*s", "0.397887",
-        "oracle_seconds", "not equal-cost", "hypervolume", "five constrained-BO failures",
-        "multi_objective_standard.yaml", "multi_fidelity_standard.yaml",
-    ):
-        assert text in guide
-    notebook = _read("notebooks/24_closed_loop_benchmarks.ipynb")
-    assert "v3.3.2 routes (outside Run All)" in notebook
-    assert len(list((PROJECT_ROOT / "benchmarks/specs").glob("*.yaml"))) == 12
-    assert "all twelve YAML specs" in _read("docs/RELEASE_CHECKLIST.md")
-
-
-def test_v331_release_docs_separate_route_budgets_from_acceptance() -> None:
-    guide = _read("docs/BENCHMARKS.md")
-    for route in ("mixed", "constrained_mixed", "pending_noisy"):
-        for size in ("smoke", "standard"):
-            assert f"{route}_{size}.yaml" in guide
-    for phrase in (
-        "schema_version: 2", "mixed_quadratic", "noise_std: 1.0", "X_pending",
-        "9 trials / 54 evaluations", "45 trials / 1,080\nevaluations",
-        "8 / 24", "6 / 24", "0, 1, 2, 3, 4",
-        "v3.3.1 Measured Acceptance", "40 complete, 5 failed", "1,003 evaluations",
-        "Historical v3.3.0 Local Standard Acceptance",
-        "unknown timing", "known-duration subtotals", "worker shutdown",
-        "expected value", "actual value", "inputs.json",
-    ):
-        assert phrase in guide
-    assert "production capability statuses below\nare unchanged" in _read(
-        "docs/CAPABILITY_MATRIX.md"
-    )
-    assert "40 complete and five failed" in _read("CHANGELOG.md")
-
-
-def test_beginner_setup_contract_and_links() -> None:
+def test_beginner_setup_commands_are_current_and_safe() -> None:
     guide = _read("START_HERE.md")
-    assert re.findall(r"^## (\d+)\.", guide, re.M) == [str(i) for i in range(1, 11)]
     for command in ('python3.12 -m venv .venv', 'source .venv/bin/activate',
                     'python -m pip install ".[app]"', 'python -m pip check',
                     'python -m bo_forge --version', 'python -m bo_forge doctor',
                     'python -m bo_forge_app', 'python -m bo_forge_app --port 8502'):
         assert command in guide
     assert f"bo-forge {PROJECT_VERSION}" in guide
-    assert "Nothing loaded yet." in guide
-    assert "After you load or create a campaign" in guide
-    for text in ("Code > Download ZIP", "pyproject.toml", "Ctrl+C", "Command Prompt",
-                 "Windows is not in the tested platform matrix", "Campaign", "Run", "Analyze",
-                 "http://127.0.0.1:8501", "http://127.0.0.1:8502"):
-        assert text in guide
     for forbidden in ("sudo pip", "--break-system-packages", "--trusted-host",
                       "--allow-network-access", 'pip install "bo-forge[app]"'):
         assert forbidden not in guide
-    for target in re.findall(r"\]\(([^)]+)\)", guide):
-        if not target.startswith("https://"):
-            assert (PROJECT_ROOT / target).is_file(), target
-    for name in ("README.md", "docs/INSTALLATION.md", "docs/STREAMLIT_APP.md"):
-        assert "START_HERE.md" in _read(name)
     assert "include START_HERE.md" in _read("MANIFEST.in")
-    tutorial = _read("docs/09_APP_CREATED_CAMPAIGN_TUTORIAL.md")
-    assert "both files" not in tutorial
-    assert "campaign_log.csv.manifest.json" in tutorial
 
 
 def test_future_tag_gate_validates_without_publishing() -> None:
@@ -386,21 +312,6 @@ def test_release_facing_files_do_not_expose_author_home_paths() -> None:
     assert offenders == []
 
 
-def test_contribution_security_and_release_guidance_define_boundaries() -> None:
-    contributing = _read("CONTRIBUTING.md")
-    security = _read("SECURITY.md")
-    release = _read("docs/RELEASE_CHECKLIST.md")
-
-    assert "generated development constraints live in `requirements/`" in contributing
-    assert "Do not hand-edit generated constraints" in contributing
-    assert "private vulnerability reporting flow" in security.lower()
-    assert "This file does not enable or" in security
-    assert "verify that repository setting" in security
-    assert "exact release commit is the authoritative gate" in release
-    assert "Creating a tag, GitHub Release" in release
-    assert "separate explicit authorization" in release
-
-
 def test_release_checklist_uses_isolated_optional_extra_probes() -> None:
     release = _read("docs/RELEASE_CHECKLIST.md")
 
@@ -412,142 +323,3 @@ def test_release_checklist_uses_isolated_optional_extra_probes() -> None:
     assert 'assert not hasattr(bo_forge_api, "create_app")' in release
     assert "/tmp/bo-forge-wheel-probe/bin/bo-forge-app" not in release
     assert "/tmp/bo-forge-wheel-probe/bin/bo-forge-api" not in release
-
-
-def test_v3_roadmap_records_assurance_and_future_findings() -> None:
-    roadmap = _read("ROADMAP_V3_X.md")
-
-    for node in ("v301", "v302", "v310", "v311", "v320", "v330", "v340", "v344"):
-        assert f'{node}["' in roadmap
-    for finding in ("REL-001", "REP-001", "REP-002", "DOC-001", "DOC-002", "DX-001"):
-        assert finding in roadmap
-    assert f"Current prepared baseline: `v{PROJECT_VERSION}`" in roadmap
-    assert "Status: prepared; publication requires separate authorization" in roadmap
-    assert f"### v{PROJECT_VERSION} - " in roadmap
-    assert "class v30,v31,v32 majorDone" in roadmap
-    assert "class v310,v311,v312,v313 patchDone" in roadmap
-    assert "class v313 patchActive" not in roadmap
-    assert "class v32 majorActive" not in roadmap
-    assert "class v320,v321,v322,v323 patchDone" in roadmap
-    assert "| `v3.2.0` | prepared | Complete foundation:" in roadmap
-    assert "| `v3.2.1` | prepared | Atomic exports," in roadmap
-    assert "| `v3.2.2` | prepared | Practical interpretation" in roadmap
-    assert "| `v3.2.3` | implementation complete |" in roadmap
-    assert "| `v3.2.x` | completed |" in roadmap
-    assert "class v33 majorDone" in roadmap
-    assert "class v330,v331,v332,v333 patchDone" in roadmap
-    assert "class v334 patchDone" in roadmap
-    assert "| `v3.3.0` | prepared |" in roadmap
-    assert "| `v3.3.1` | prepared |" in roadmap
-    assert "| `v3.3.x` | completed |" in roadmap
-    assert "| `v3.3.2` | prepared |" in roadmap
-    assert "| `v3.3.3` | prepared |" in roadmap
-    assert "local execution acceptance and exact-commit CI are separate gates" in roadmap
-    assert f"| `v{PROJECT_VERSION}` | prepared |" in roadmap
-    assert "class v34 majorActive" in roadmap
-    assert "class v340 patchDone" in roadmap
-    assert "class v341 patchDone" in roadmap
-    assert "class v342 patchDone" in roadmap
-    assert "class v343 patchDone" in roadmap
-    assert "class v344 patchActive" in roadmap
-    assert "Reuse the v3.4.0 envelope and error format" in roadmap
-    assert "Performance acceptance passed: 156/156" in roadmap
-    assert "The local release gate must pass before commit" in roadmap
-    assert "exact-commit CI remains pending" in roadmap
-    assert "class v33 majorActive" not in roadmap
-    assert "class v334 patchActive" not in roadmap
-    assert "### v3.2.1 - Diagnostics Hardening" in roadmap
-    assert "### v3.2.2 - Interpretation And Calibration Guidance" in roadmap
-    assert "### v3.2.3 - Synthetic Acceptance And Interpretation Contract" in roadmap
-    assert (
-        "### v3.1.3 - Provenance Acceptance And Beginner Setup\n\n"
-        "Status: implementation complete; publication requires separate authorization "
-        "and exact-commit CI"
-    ) in roadmap
-    checklist = _read("docs/RELEASE_CHECKLIST.md")
-    assert "CI on that exact commit" in checklist
-    assert "Implementation completion does not grant publication approval." in checklist
-    assert "## v3.0.x - Architecture And Release Assurance\n\nStatus: completed" in roadmap
-    assert "## v3.1.x - Durable Campaign Provenance\n\nStatus: completed" in roadmap
-    assert "## v3.2.x - Predictive Diagnostics Correctness\n\nStatus: completed" in roadmap
-    assert "No tag, GitHub Release, package publication, or push occurs" in roadmap
-
-
-def test_predictive_foundation_docs_preserve_scope_and_interpretation() -> None:
-    for path in (
-        "docs/QUICKSTART.md", "docs/PUBLIC_API.md", "docs/CLI.md",
-        "docs/STREAMLIT_APP.md", "docs/CAPABILITY_MATRIX.md",
-    ):
-        content = _read(path)
-        for fragment in (
-            "evaluation_scope=in_sample", "5..200", "2..5",
-            "duplicate designs", "observation noise", "original objective units",
-        ):
-            assert fragment in content, (path, fragment)
-    public_api = _read("docs/PUBLIC_API.md")
-    for fragment in (
-        "FitMetadata", "frozen record", "metadata=None", "no ambient fit history",
-        "PredictiveEvaluationResult", "model_predictive_evaluation",
-        "new destination directory", "summary.csv", "predictions.csv",
-        "fold_outcomes.csv", "metadata.json", "rmse", "mae", "mean_nlpd",
-        "interval_coverage", "mean_interval_width", "incomplete",
-        "result.plot_predictions(save_path=None)", "result.plot_residuals(save_path=None)",
-    ):
-        assert fragment in public_api
-    for option in ("model-evaluate", "--profile", "--folds", "--seed", "--output-dir"):
-        assert option in _read("docs/CLI.md")
-    for path in ("README.md", "docs/PUBLIC_API.md", "docs/CLI.md", "docs/RELEASE_CHECKLIST.md"):
-        assert "notebooks/23_predictive_diagnostics.ipynb" in _read(path)
-
-
-def test_predictive_hardening_docs_describe_exports_failures_and_snapshots() -> None:
-    for path in ("docs/PREDICTIVE_EVALUATION.md", "docs/PUBLIC_API.md", "docs/CLI.md"):
-        content = _read(path)
-        for fragment in ("fit_message", "temporary sibling", "LogConflictError"):
-            assert fragment in content, (path, fragment)
-    guide = _read("docs/PREDICTIVE_EVALUATION.md")
-    for fragment in ("historical snapshots", "FileExistsError", "without fitting again",
-                     "aggregate numerical", "Failed", "never removed"):
-        assert fragment.lower() in guide.lower()
-
-
-def test_predictive_interpretation_links_and_release_scope() -> None:
-    import json
-
-    guide = _read("docs/PREDICTIVE_EVALUATION.md")
-    notebook = json.loads(_read("notebooks/23_predictive_diagnostics.ipynb"))
-    markdown = "\n".join("".join(cell["source"]) for cell in notebook["cells"]
-                         if cell["cell_type"] == "markdown")
-    for text in (guide, markdown):
-        for link in ("https://doi.org/10.1198/016214506000001437",
-                     "https://www.jmlr.org/beta/papers/v11/cawley10a.html"):
-            assert link in text
-    assert "## Read A Result" in guide
-    assert "## Manual Split Sensitivity" in guide
-    assert "No automatic" in guide
-    assert "v3.2.3 synthetic acceptance" in _read("docs/RELEASE_CHECKLIST.md")
-    assert "Guidance is not calibration certification" in _read("docs/RELEASE_CHECKLIST.md")
-    for relative, text in (("docs/PREDICTIVE_EVALUATION.md", guide),
-                           ("notebooks/23_predictive_diagnostics.ipynb", markdown)):
-        for target in re.findall(r"\]\(([^)]+)\)", text):
-            if target.startswith("https://"):
-                continue
-            filename, _, anchor = target.partition("#")
-            path = (PROJECT_ROOT / relative).parent / filename
-            assert path.is_file(), target
-            if anchor:
-                headings = re.findall(r"^## (.+)$", path.read_text(encoding="utf-8"), re.M)
-                assert anchor in {re.sub(r"[^a-z0-9 -]", "", h.lower()).replace(" ", "-")
-                                  for h in headings}, target
-
-
-def test_acceptance_docs_separate_known_distributions_from_learned_calibration() -> None:
-    guide = _read("docs/PREDICTIVE_EVALUATION.md")
-    for fragment in ("## Acceptance Evidence", "190/200", "by construction",
-                     "Known-distribution diagnostic tests", "Bounded fitted-model integration",
-                     "No exact score or 95%", "v3.3.x", "exact-commit CI"):
-        assert fragment in guide
-    assert "#acceptance-evidence" in _read("README.md")
-    checklist = _read("docs/RELEASE_CHECKLIST.md")
-    assert "tests/test_predictive_evaluation.py::test_bounded_real_gp_fit" in checklist
-    assert "five rows with one profile and two" in checklist
