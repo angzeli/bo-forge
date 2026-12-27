@@ -31,7 +31,8 @@ def _doc_id(path: Path) -> str:
 def _anchors(path: Path) -> set[str]:
     prose = FENCE.sub("", path.read_text(encoding="utf-8"))
     headings = re.findall(r"^#+ (.+)$", prose, re.M)
-    return {re.sub(r"[^\w\- ]", "", heading.lower()).strip().replace(" ", "-")
+    # GitHub drops a leading emoji but keeps the space after it, as a leading hyphen.
+    return {re.sub(r"[^\w\- ]", "", heading.lower()).rstrip().replace(" ", "-")
             for heading in headings}
 
 
