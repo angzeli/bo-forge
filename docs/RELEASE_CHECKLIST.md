@@ -384,8 +384,8 @@ notebooks to have successful evidence. Missing jobs fail the aggregate even if
 every available result passed. A passing PR subset is not full-profile acceptance.
 
 Workflow files use read-only repository permissions and bounded timeouts. They
-do not use `pull_request_target`, publishing credentials, or non-loopback test
-listeners.
+do not use `pull_request_target`, stored publishing credentials, or non-loopback
+test listeners. Only the tag gate's `publish` job can request a PyPI identity.
 
 Branch protection and tag protection are GitHub repository settings. This
 repository documents the intended required jobs, but workflow files alone do
@@ -529,9 +529,9 @@ PYTHONPATH= /tmp/bo-forge-api-probe/bin/bo-forge-api --help
 Inspect `bo_forge.__file__` and confirm it is under the probe environment, not
 the source checkout.
 
-## 8. Future Tag Gate
+## 8. Tag Gate And PyPI Upload
 
-`.github/workflows/release-gate.yml` is a validation-only future release path.
+`.github/workflows/release-gate.yml` validates a release and then publishes it.
 For a pushed `v*` tag or a manual run naming an existing tag, it:
 
 1. checks out the exact tagged commit;
@@ -543,8 +543,37 @@ For a pushed `v*` tag or a manual run naming an existing tag, it:
 7. runs all 20 notebooks and aggregates their evidence against that exact built
    sdist, using the resolved tagged commit for the assurance tooling.
 
-It does not create a GitHub Release, publish to PyPI, use trusted publishing,
-attach public files, or generate release prose.
+For a pushed tag only, once every step above passes, the `publish` job uploads those
+same verified files to PyPI. It never rebuilds them, and a manual run never publishes.
+The workflow does not create a GitHub Release, attach files to one, or generate
+release prose.
+
+### One-time PyPI setup
+
+The upload uses [Trusted Publishing](https://docs.pypi.org/trusted-publishers/), so no
+API token is stored. A maintainer sets it up once, outside this repository:
+
+1. On PyPI's [Publishing page](https://pypi.org/manage/account/publishing/), add a
+   pending GitHub publisher:
+
+   | Field | Value |
+   | --- | --- |
+   | PyPI project name | `bo-forge` |
+   | Owner | `angzeli` |
+   | Repository name | `bo-forge` |
+   | Workflow name | `release-gate.yml` |
+   | Environment name | `pypi` |
+
+2. In the GitHub repository, under **Settings > Environments**, create `pypi`. Add
+   yourself as a required reviewer so that each upload waits for your approval, and
+   limit deployments to `v*` tags.
+
+A pending publisher does not reserve the project name until the first upload. Without
+this setup the `publish` job fails after validation has passed and nothing is uploaded;
+complete the setup and re-run the failed job within 14 days, while its files are kept.
+
+A version can be uploaded only once, even if it is later deleted. Make the first upload
+from a new version's tag. Do not re-push an existing tag to publish it.
 
 ## 9. Actual Publication Is Separate
 
@@ -555,3 +584,9 @@ tag, never from a workstation's old `dist/` directory.
 
 Creating a tag, GitHub Release, final announcement, or registry upload requires
 separate explicit authorization. Preparing v3.4.4 does none of those actions.
+Pushing a `v*` tag authorizes the PyPI upload as well, unless the `pypi` environment
+requires a reviewer.
+
+After the first successful upload, switch the install commands to
+`pip install bo-forge` and remove the "not published on PyPI" notes from `README.md`
+and `docs/INSTALLATION.md`.
