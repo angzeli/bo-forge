@@ -16,6 +16,7 @@ from bo_forge._campaign.exports import (
 from bo_forge._campaign.reports import (
     _base_report_tables,
     _bo_suggestion_reason,
+    _campaign_kind_summary_rows,
     _format_campaign_report,
     _optional_report_readers,
     _pending_next_action,
@@ -151,10 +152,7 @@ class CampaignSession:
             ("best_objective_value", best_objective_value),
             ("model_profile", self.config.model.profile),
         ]
-        self._extend_structured_summary_rows(rows)
-        self._extend_fidelity_summary_rows(rows)
-        self._extend_context_summary_rows(rows)
-        self._extend_qlog_nei_summary_rows(rows)
+        rows.extend(_campaign_kind_summary_rows(self))
         if self.config.review.enabled:
             review_counts = self._review_status_counts()
             rows.extend(
@@ -251,10 +249,7 @@ class CampaignSession:
             ("next_iteration", next_iteration(self.df)),
             ("model_profile", self.config.model.profile),
         ]
-        self._extend_structured_summary_rows(rows)
-        self._extend_fidelity_summary_rows(rows)
-        self._extend_context_summary_rows(rows)
-        self._extend_qlog_nei_summary_rows(rows)
+        rows.extend(_campaign_kind_summary_rows(self))
         if self.config.review.enabled:
             review_counts = self._review_status_counts()
             rows.extend(
@@ -289,68 +284,6 @@ class CampaignSession:
             (str(row["field"]), row["value"]) for _, row in pareto_summary.iterrows()
         )
         return pd.DataFrame(rows, columns=["field", "value"])
-
-    def _extend_structured_summary_rows(self, rows: list[tuple[str, object]]) -> None:
-        if not self.config.is_structured_campaign:
-            return
-        rows.extend(
-            [
-                ("structured_campaign", True),
-                ("stage_count", len(self.config.stages)),
-                ("stages", ", ".join(self.config.stage_names)),
-                (
-                    "stage_active_variables",
-                    "; ".join(
-                        f"{stage.name}: {', '.join(stage.variables)}"
-                        for stage in self.config.stages
-                    ),
-                ),
-            ]
-        )
-
-    def _extend_fidelity_summary_rows(self, rows: list[tuple[str, object]]) -> None:
-        if self.config.fidelity is None:
-            return
-        rows.extend(
-            [
-                ("multi_fidelity_campaign", True),
-                ("fidelity_variable", self.config.fidelity.variable),
-                ("target_fidelity", self.config.fidelity.target),
-                ("fidelity_fixed_cost", self.config.fidelity.fixed_cost),
-                ("fidelity_cost_weight", self.config.fidelity.fidelity_cost_weight),
-                ("qmfkg_num_fantasies", self.config.fidelity.num_fantasies),
-            ]
-        )
-
-    def _extend_context_summary_rows(self, rows: list[tuple[str, object]]) -> None:
-        if self.config.context is None:
-            return
-        rows.extend(
-            [
-                ("contextual_campaign", True),
-                ("context_variables", ", ".join(self.config.context_variable_names)),
-                ("decision_variables", ", ".join(self.config.decision_variable_names)),
-            ]
-        )
-
-    def _extend_qlog_nei_summary_rows(self, rows: list[tuple[str, object]]) -> None:
-        if self.config.bo.acquisition != "qlog_nei":
-            return
-        values = {
-            str(row["field"]): row["value"]
-            for _, row in self.qlog_nei_summary().iterrows()
-        }
-        rows.extend(
-            [
-                ("qlog_nei_active_pending_rows", values["active_pending_rows"]),
-                (
-                    "qlog_nei_blocking_review_pending_rows",
-                    values["blocking_review_pending_rows"],
-                ),
-                ("qlog_nei_ready", values["ready_for_qlog_nei"]),
-                ("qlog_nei_x_pending_used", values["x_pending_used"]),
-            ]
-        )
 
     def _review_status_counts(self) -> dict[str, int]:
         suggested = self.df["status"] == "suggested"
@@ -670,6 +603,31 @@ class CampaignSession:
             objective_values=objective_values,
             actual_cost=actual_cost,
             config=self.config,
+            expected_log_fingerprint=self._mutation_fingerprint(expected_log_fingerprint),
+        )
+        return self._reload_after_mutation()
+
+    def correct_observation(
+        self,
+        row_id: str,
+        objective_value: float | None = None,
+        objective_values: dict[str, float] | None = None,
+        actual_cost: float | None = None,
+        *,
+        reason: str,
+        expected_log_fingerprint: str | None = None,
+    ) -> pd.DataFrame:
+        """Correct one recorded result, reload, and return the refreshed log."""
+        from bo_forge._campaign.row_changes import correct_observation
+
+        correct_observation(
+            self.log_path,
+            row_id,
+            config=self.config,
+            reason=reason,
+            objective_value=objective_value,
+            objective_values=objective_values,
+            actual_cost=actual_cost,
             expected_log_fingerprint=self._mutation_fingerprint(expected_log_fingerprint),
         )
         return self._reload_after_mutation()

@@ -10,6 +10,7 @@ import pandas as pd
 
 from bo_forge._campaign import provenance as manifest_io
 from bo_forge._campaign.provenance_environment import capture_environment
+from bo_forge._campaign.provenance_schema import V2_ROW_OPERATIONS
 from bo_forge.config import CampaignConfig
 from bo_forge.errors import (
     ConfigError,
@@ -162,7 +163,7 @@ def _lifecycle_identity(manifest: dict | None) -> str | None:
         "log", "environments", "events", "updated_at", "pending_transaction",
     }}
     identity["events"] = [event for event in manifest["events"] if event["operation"] not in {
-        "append_suggestions", "review_suggestion", "mark_observed",
+        "append_suggestions", "review_suggestion", "mark_observed", *V2_ROW_OPERATIONS,
     }]
     return manifest_io._sha256_bytes(manifest_io._canonical_json_bytes(identity))
 

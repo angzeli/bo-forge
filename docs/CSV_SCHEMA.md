@@ -278,6 +278,10 @@ mark_observed(
 - preserves `row_id`, `iteration`, `source`, and variable values;
 - validates the CSV structure before and after writing.
 
+To change a result that is already recorded, use `CampaignSession.correct_observation()`
+or `bo-forge correct-observation`. It replaces the value in place and keeps the old value
+and your reason in the [provenance ledger](PROVENANCE.md#event-ledger).
+
 For structured campaigns, prefer `CampaignSession.mark_observed()` or pass
 `config=config` to the low-level helper so BO Forge can validate the configured
 stage and active-variable rules before writing.

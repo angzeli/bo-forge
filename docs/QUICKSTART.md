@@ -559,6 +559,7 @@ campaign.plot_diagnostics(save_path="reports/diagnostics.png")
 | `campaign.suggestion_quality(suggestions)` | Return read-only feasibility, duplicate, and distance diagnostics for suggestion review. |
 | `campaign.append_suggestions(suggestions)` | Append suggested rows to the CSV log and refresh `campaign.df`. |
 | `campaign.mark_observed(row_id, objective_value, actual_cost=None)` | Mark one pending suggestion observed, optionally record actual cost, and refresh `campaign.df`. |
+| `campaign.correct_observation(row_id, objective_value, actual_cost=None, reason="...")` | Correct a recorded result, keep the old value in the provenance ledger, and refresh `campaign.df`. |
 | `campaign.reload()` | Reload the CSV log from disk into `campaign.df`. |
 | `campaign.plot_progress(save_path=None)` | Plot objective and best-so-far progress; returns figure/axes objects. |
 | `campaign.plot_cost_progress(save_path=None)` | Plot best observed objective against cumulative effective cost. |

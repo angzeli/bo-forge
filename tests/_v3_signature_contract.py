@@ -62,6 +62,7 @@ SESSION_METHOD_NAMES = {
     "best_replicate_group",
     "campaign_status",
     "context_summary",
+    "correct_observation",
     "cost_summary",
     "export_report",
     "fidelity_coverage",

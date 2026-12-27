@@ -491,6 +491,12 @@ Fix: use `mark_observed()` to perform the transition, or manually set `status=ob
 
 For multi-objective campaigns, suggested rows must leave every objective column blank until all coupled objective values are available.
 
+### `Cannot mark row '...' observed because status is 'observed'`
+
+The row already has a result.
+
+Fix: if that result is wrong, replace it with `campaign.correct_observation(row_id, value, reason="...")` or `bo-forge correct-observation`. Editing the CSV by hand makes a provenance-managed campaign refuse to load.
+
 ### `objective_value is not valid for multi-objective campaign logs`
 
 The single-value transition path is only for single-objective campaigns.

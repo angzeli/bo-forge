@@ -155,6 +155,7 @@ def sessions(config: bo.CampaignConfig, df: pd.DataFrame, path: Path) -> None:
     assert_type(session.append_suggestions(df, expected_log_fingerprint="snapshot"), pd.DataFrame)
     assert_type(session.mark_observed("row", 2.0, actual_cost=1), pd.DataFrame)
     assert_type(session.review_suggestion("row", "accept"), pd.DataFrame)
+    assert_type(session.correct_observation("row", 2.0, reason="typo"), pd.DataFrame)
     assert_type(session.plot_progress(save_path=path), tuple[Figure, Axes])
     assert_type(session.plot_diagnostics(), tuple[Figure, Axes | NDArray[np.object_]])
     assert_type(session.plot_cost_progress(), tuple[Figure, Axes])

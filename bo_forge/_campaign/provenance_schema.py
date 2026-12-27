@@ -23,6 +23,10 @@ _OPERATIONS = {
     "review_suggestion",
     "mark_observed",
 }
+# Row changes added to schema v2 after its first release. BO Forge versions that do not
+# know an operation refuse the ledger instead of misreading it.
+V2_ROW_OPERATIONS = frozenset({"correct_observation"})
+_V2_LIFECYCLE_OPERATIONS = {"adopt", "migrate", "accept_config", "fork"}
 _DEPENDENCIES = {
     "numpy",
     "pandas",
@@ -80,7 +84,9 @@ def validate_manifest_payload(
     environment_ids = _validate_environments(payload["environments"], path)
     events = _validate_events(payload["events"], environment_ids, path, version=version)
     _validate_ledger_identity(payload, events, created_at, updated_at, path)
-    _validate_pending(payload["pending_transaction"], payload, environment_ids, path)
+    _validate_pending(
+        payload["pending_transaction"], payload, environment_ids, path, version=version
+    )
     if version == 2:
         from bo_forge._campaign.provenance_v2 import validate_lifecycle_metadata
 
@@ -272,7 +278,7 @@ def _validate_event(
     _validate_uuid(event["event_id"], "event_id", path)
     _validate_timestamp(event["timestamp"], "event timestamp", path)
     operations = _OPERATIONS | (
-        {"adopt", "migrate", "accept_config", "fork"} if version == 2 else set()
+        _V2_LIFECYCLE_OPERATIONS | V2_ROW_OPERATIONS if version == 2 else set()
     )
     if not isinstance(event["operation"], str) or event["operation"] not in operations:
         raise ProvenanceError(f"Provenance manifest '{path}' has an unsupported operation.")
@@ -309,6 +315,8 @@ def _validate_pending(
     payload: dict[str, Any],
     environment_ids: set[str],
     path: Path,
+    *,
+    version: int,
 ) -> None:
     if pending is None:
         return
@@ -321,7 +329,7 @@ def _validate_pending(
     if not isinstance(pending, dict) or set(pending) != required:
         raise ProvenanceError(f"Provenance manifest '{path}' has an invalid pending transaction.")
     event = pending["event"]
-    _validate_event(event, len(payload["events"]) + 1, environment_ids, path)
+    _validate_event(event, len(payload["events"]) + 1, environment_ids, path, version=version)
     if any(item["event_id"] == event["event_id"] for item in payload["events"]):
         raise ProvenanceError(f"Provenance manifest '{path}' has duplicate event IDs.")
     pending_timestamp = _validate_timestamp(event["timestamp"], "event timestamp", path)
@@ -334,7 +342,8 @@ def _validate_pending(
         raise ProvenanceError(
             f"Provenance manifest '{path}' has a non-monotonic pending timestamp."
         )
-    if event["operation"] not in _OPERATIONS - {"initialize"} or not _is_nonnegative_int(
+    lifecycle = {"initialize"} | _V2_LIFECYCLE_OPERATIONS
+    if event["operation"] in lifecycle or not _is_nonnegative_int(
         pending["resulting_log_row_count"]
     ):
         raise ProvenanceError(f"Provenance manifest '{path}' has an invalid pending transaction.")

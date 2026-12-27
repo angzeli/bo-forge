@@ -595,6 +595,22 @@ bo-forge mark-observed \
 
 The objective names must exactly match the YAML config, with no missing, duplicate, or unknown names. `--objective-value` is single-objective only.
 
+Correct a result that was recorded wrongly:
+
+```bash
+bo-forge correct-observation \
+  --config configs/my_campaign.yaml \
+  --log work/campaign.csv \
+  --row-id ROW_ID \
+  --objective-value 71.2 \
+  --reason "Decimal point typo"
+```
+
+The campaign's provenance ledger keeps the old value, the new value, and the reason.
+Use `--actual-cost` to correct a cost, and repeat `--objective name=value` for the
+objectives to change in a multi-objective campaign. Campaigns without a schema-v2
+manifest must run `provenance-adopt` or `provenance-migrate` first.
+
 For review-enabled campaigns, accept, reject, or defer suggestions before running them:
 
 ```bash
@@ -723,6 +739,7 @@ bo-forge plot \
 | `bo-forge review --config PATH --log PATH --row-id ROW_ID --decision accept\|reject\|defer [--note TEXT]` | Record one human review decision. |
 | `bo-forge mark-observed --config PATH --log PATH --row-id ROW_ID --objective-value VALUE [--actual-cost VALUE]` | Mark one pending suggestion as observed. |
 | `bo-forge mark-observed --config PATH --log PATH --row-id ROW_ID --objective NAME=VALUE --objective NAME=VALUE [...] [--actual-cost VALUE]` | Mark a multi-objective pending suggestion observed, optionally with realised cost when cost is configured. |
+| `bo-forge correct-observation --config PATH --log PATH --row-id ROW_ID [--objective-value VALUE] [--objective NAME=VALUE ...] [--actual-cost VALUE] --reason TEXT` | Correct a recorded result and keep the old value and reason in the ledger. |
 | `bo-forge plot --config PATH --log PATH --kind progress\|diagnostics\|model-diagnostics\|model-comparison\|cost-progress\|replicates\|pareto\|pareto-parallel\|hypervolume\|stage-diagnostics\|fidelity-diagnostics\|fidelity-progress\|context-diagnostics\|qlog-nei-diagnostics --output PATH` | Export one supported campaign figure, including fidelity-distribution diagnostics or target-fidelity progress. |
 
 ## 🧯 CLI Error Output
@@ -762,6 +779,7 @@ the destination must not exist. Back up referenced archives with managed campaig
 - `bo-forge suggest --output`: writes a standalone suggestions CSV, even without `--append`.
 - `bo-forge review`: updates `review_status` and `review_note` for one suggested row.
 - `bo-forge mark-observed`: marks one existing pending row as `status=observed`.
+- `bo-forge correct-observation`: replaces recorded results on one observed row.
 - `bo-forge report --output`: writes a report file.
 - `bo-forge plot --output`: writes a figure file.
 

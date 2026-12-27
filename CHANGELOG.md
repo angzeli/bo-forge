@@ -1,5 +1,13 @@
 # 📝 BO Forge Changelog
 
+## Unreleased
+
+- Add `bo-forge correct-observation` and `CampaignSession.correct_observation()`, which
+  replace a wrongly recorded result or cost on an observed row. The provenance ledger
+  keeps the old value, the new value, and a required reason. CSV columns are unchanged.
+  Campaigns need a schema-v2 manifest, and BO Forge v3.4.4 and earlier refuse to load a
+  campaign after its first correction.
+
 ## v3.4.4 - Constraint Feasibility, Atomic Exports, And Starter Config
 
 ### Constrained suggestions

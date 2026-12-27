@@ -256,8 +256,10 @@ def _validate_mark_observed_transition(
 ) -> None:
     status = str(df.at[index, "status"])
     if status != "suggested":
+        hint = " Use correct-observation to change a recorded result." * (status == "observed")
         raise LogWriteError(
-            f"Cannot mark row '{row_id}' observed because status is '{status}', not 'suggested'."
+            f"Cannot mark row '{row_id}' observed because status is '{status}', "
+            f"not 'suggested'.{hint}"
         )
     if _has_review_columns(df.columns):
         review_status = str(df.at[index, "review_status"])
