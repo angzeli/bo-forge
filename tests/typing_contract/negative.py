@@ -20,6 +20,7 @@ def invalid(config: bo.CampaignConfig, session: bo.CampaignSession, df: pd.DataF
     session.mark_observed("row", objective_value="invalid")  # error: arg-type
     session.correct_observation("row", 2.0)  # error: call-arg
     session.withdraw_suggestion("row", reason=None)  # error: arg-type
+    session.import_results(df)  # error: arg-type
     bo.validate_campaign_data(config, "not a frame")  # error: arg-type
     bo.model_summary(config, df, metadata={})  # error: arg-type
     bo.model_profile_comparison(config, df, profiles=42)  # error: arg-type

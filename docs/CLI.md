@@ -595,6 +595,26 @@ bo-forge mark-observed \
 
 The objective names must exactly match the YAML config, with no missing, duplicate, or unknown names. `--objective-value` is single-objective only.
 
+Import several results, or past experiments, from a CSV. The first command shows what
+each row would do and writes nothing:
+
+```bash
+bo-forge import-results \
+  --config configs/my_campaign.yaml \
+  --log work/campaign.csv \
+  --input results.csv
+
+bo-forge import-results \
+  --config configs/my_campaign.yaml \
+  --log work/campaign.csv \
+  --input results.csv \
+  --apply
+```
+
+Rows whose `row_id` matches a suggested row are filled in, and other rows are added as
+past experiments. See [Importing Results](CSV_SCHEMA.md#-importing-results) for the file
+format.
+
 Close a suggested run that failed or will not be carried out:
 
 ```bash
@@ -756,6 +776,7 @@ bo-forge plot \
 | `bo-forge mark-observed --config PATH --log PATH --row-id ROW_ID --objective NAME=VALUE --objective NAME=VALUE [...] [--actual-cost VALUE]` | Mark a multi-objective pending suggestion observed, optionally with realised cost when cost is configured. |
 | `bo-forge correct-observation --config PATH --log PATH --row-id ROW_ID [--objective-value VALUE] [--objective NAME=VALUE ...] [--actual-cost VALUE] --reason TEXT` | Correct a recorded result and keep the old value and reason in the ledger. |
 | `bo-forge withdraw --config PATH --log PATH --row-id ROW_ID [--actual-cost VALUE] --reason TEXT` | Close a suggested run that will not get a result, so it stops blocking new suggestions. |
+| `bo-forge import-results --config PATH --log PATH --input PATH [--apply]` | Preview, or with `--apply` import, experiment results from a CSV. |
 | `bo-forge plot --config PATH --log PATH --kind progress\|diagnostics\|model-diagnostics\|model-comparison\|cost-progress\|replicates\|pareto\|pareto-parallel\|hypervolume\|stage-diagnostics\|fidelity-diagnostics\|fidelity-progress\|context-diagnostics\|qlog-nei-diagnostics --output PATH` | Export one supported campaign figure, including fidelity-distribution diagnostics or target-fidelity progress. |
 
 ## 🧯 CLI Error Output
@@ -797,6 +818,7 @@ the destination must not exist. Back up referenced archives with managed campaig
 - `bo-forge mark-observed`: marks one existing pending row as `status=observed`.
 - `bo-forge correct-observation`: replaces recorded results on one observed row.
 - `bo-forge withdraw`: changes one suggested row to `status=withdrawn`.
+- `bo-forge import-results --apply`: fills suggested rows and adds observed rows from a CSV, or changes nothing.
 - `bo-forge report --output`: writes a report file.
 - `bo-forge plot --output`: writes a figure file.
 

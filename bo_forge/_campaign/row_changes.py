@@ -52,7 +52,7 @@ def correct_observation(
         if not changes:
             raise LogWriteError(f"Row '{row_id}' already records these values.")
         for column in changes:
-            _set_cell(df, index, column, corrected[column])
+            df.at[index, column] = corrected[column]
         return {"reason": reason, "changes": changes}
 
     _change_row(log_path, row_id, config, "correct_observation", expected_log_fingerprint, edit)
@@ -75,7 +75,7 @@ def withdraw_suggestion(
         index = _row_index(df, row_id, action="withdraw", status="suggested")
         df.at[index, "status"] = "withdrawn"
         if cost_text is not None:
-            _set_cell(df, index, "cost_actual", cost_text)
+            df.at[index, "cost_actual"] = cost_text
         return {"reason": reason, "actual_cost_recorded": cost_text is not None}
 
     _change_row(log_path, row_id, config, "withdraw_suggestion", expected_log_fingerprint, edit)
@@ -97,6 +97,7 @@ def _change_row(
         df = _read_csv(path)
         _validate_structural_log(df)
         validate_campaign_data(config, df)
+        df = _text_frame(df)
         metadata = edit(df)
         _validate_structural_log(df)
         validate_campaign_data(config, df)
@@ -165,12 +166,14 @@ def _one_line_reason(reason: str) -> str:
     return cleaned
 
 
-def _require_v2_ledger(path: Path, operation: str) -> None:
+def _require_v2_ledger(path: Path, operation: str, *, allow_unmanaged: bool = False) -> None:
     """Refuse campaigns that cannot record this operation, before anything is written."""
     from bo_forge._campaign.provenance import load_manifest
 
     manifest = load_manifest(path)
     if manifest is None:
+        if allow_unmanaged:
+            return
         raise ProvenanceError(
             f"{operation} needs a provenance manifest to record what changed and why.",
             reason_code="manifest_required",
@@ -196,10 +199,13 @@ def _row_index(df: pd.DataFrame, row_id: str, *, action: str, status: str) -> ob
     return matches[0]
 
 
-def _set_cell(df: pd.DataFrame, index: object, column: str, text: str) -> None:
-    """Set CSV text in a column pandas may hold as numbers, keeping other cells' text."""
-    df[column] = [
-        format_csv_float(value) if isinstance(value, float) else value for value in df[column]
-    ]
-    df[column] = df[column].astype(object)
-    df.at[index, column] = text
+def _text_frame(df: pd.DataFrame) -> pd.DataFrame:
+    """Hold numbers as their CSV text, so setting one cell leaves the others' text alone."""
+    return pd.DataFrame({
+        column: pd.Series(
+            [format_csv_float(value) if isinstance(value, float) else value
+             for value in df[column]],
+            index=df.index, dtype=object,
+        )
+        for column in df.columns
+    })

@@ -150,6 +150,19 @@ def _register_row_change_commands(subparsers: argparse._SubParsersAction) -> Non
     )
     withdraw_parser.set_defaults(handler=_cmd_withdraw)
 
+    import_parser = subparsers.add_parser(
+        "import-results",
+        help="Preview or import experiment results from a CSV.",
+    )
+    _add_config_log_arguments(import_parser)
+    import_parser.add_argument(
+        "--input", required=True, type=Path, help="Results CSV to read.",
+    )
+    import_parser.add_argument(
+        "--apply", action="store_true", help="Write the results instead of previewing them.",
+    )
+    import_parser.set_defaults(handler=_cmd_import_results)
+
 
 def _cmd_init_config(args: argparse.Namespace) -> int:
     from bo_forge._cli.starter_config import EXAMPLE_CONFIGS_URL, STARTER_CONFIG_YAML
@@ -321,6 +334,19 @@ def _cmd_withdraw(args: argparse.Namespace) -> int:
     campaign = _load_session(args)
     campaign.withdraw_suggestion(args.row_id, actual_cost=args.actual_cost, reason=args.reason)
     print(f"Withdrew row {args.row_id} in campaign log: {args.log}")
+    return 0
+
+
+def _cmd_import_results(args: argparse.Namespace) -> int:
+    campaign = _load_session(args)
+    table = campaign.import_results(args.input, apply=args.apply)
+    fill, add, skip = (int((table["action"] == name).sum()) for name in ("fill", "add", "skip"))
+    if args.apply:
+        print(f"Filled {fill} and added {add} row(s) in campaign log: {args.log}")
+        return 0
+    _print_table(table)
+    print(f"Preview: {fill} to fill, {add} to add, {skip} to skip. "
+          "Nothing was written; add --apply to import.")
     return 0
 
 

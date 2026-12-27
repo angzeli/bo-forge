@@ -12,6 +12,12 @@
   `status=withdrawn`, is left out of the model, and stops blocking new suggestions; its
   design is not suggested again. An optional actual cost counts against the budget. BO
   Forge v3.4.4 and earlier refuse a log that contains a withdrawn row.
+- Add `bo-forge import-results` and `CampaignSession.import_results()`, which fill in
+  suggested rows by `row_id` and add other rows of a CSV as past experiments. The default
+  is a preview, and an import writes every row or none. BO Forge v3.4.4 and earlier
+  refuse to load a managed campaign after its first import.
+- Correct `docs/CSV_SCHEMA.md`, which said a log can be resumed after manual edits; that
+  holds only for campaigns without a provenance manifest.
 
 ## v3.4.4 - Constraint Feasibility, Atomic Exports, And Starter Config
 

@@ -657,6 +657,23 @@ class CampaignSession:
         )
         return self._reload_after_mutation()
 
+    def import_results(
+        self,
+        path: str | Path,
+        *,
+        apply: bool = False,
+        expected_log_fingerprint: str | None = None,
+    ) -> pd.DataFrame:
+        """Preview a results CSV, or import it with apply=True; return what each row does."""
+        from bo_forge._campaign.result_import import import_results
+
+        fingerprint = self._mutation_fingerprint(expected_log_fingerprint)
+        table = import_results(self.log_path, path, config=self.config, apply=apply,
+                               expected_log_fingerprint=fingerprint)
+        if apply:
+            self._reload_after_mutation()
+        return table
+
     def review_suggestion(
         self,
         row_id: str,

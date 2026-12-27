@@ -104,7 +104,7 @@ def test_missing_arguments_are_json(command, flag, capsys):
 
 @pytest.mark.parametrize("command", ["report", "init-config", "init-log", "review",
                                       "mark-observed", "correct-observation", "withdraw",
-                                      "doctor", "model-evaluate", "plot",
+                                      "import-results", "doctor", "model-evaluate", "plot",
                                       "provenance-recover"])
 def test_deferred_commands_reject_format_before_handler(command, monkeypatch, capsys):
     import bo_forge.cli as cli
@@ -116,6 +116,7 @@ def test_deferred_commands_reject_format_before_handler(command, monkeypatch, ca
         "mark-observed": ["--row-id", "1", "--objective-value", "1"],
         "correct-observation": ["--row-id", "1", "--objective-value", "1", "--reason", "x"],
         "withdraw": ["--row-id", "1", "--reason", "x"],
+        "import-results": ["--input", "unused.csv"],
         "plot": ["--kind", "progress", "--output", "unused.png"],
     }.get(command, [])
     parser = build_parser()

@@ -68,6 +68,7 @@ SESSION_METHOD_NAMES = {
     "fidelity_coverage",
     "fidelity_summary",
     "from_files",
+    "import_results",
     "initialize",
     "mark_observed",
     "model_profile_comparison",
