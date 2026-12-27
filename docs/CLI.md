@@ -595,6 +595,21 @@ bo-forge mark-observed \
 
 The objective names must exactly match the YAML config, with no missing, duplicate, or unknown names. `--objective-value` is single-objective only.
 
+Close a suggested run that failed or will not be carried out:
+
+```bash
+bo-forge withdraw \
+  --config configs/my_campaign.yaml \
+  --log work/campaign.csv \
+  --row-id ROW_ID_FROM_SUGGESTIONS \
+  --reason "Reactor seal failed"
+```
+
+The row stays in the log as `status=withdrawn`, is left out of the model, and no longer
+blocks new suggestions. BO Forge does not suggest that design again, so if you plan to
+repeat the run, leave the row suggested and record its result later. Add `--actual-cost`
+to count money already spent against the budget. A withdrawal cannot be undone.
+
 Correct a result that was recorded wrongly:
 
 ```bash
@@ -740,6 +755,7 @@ bo-forge plot \
 | `bo-forge mark-observed --config PATH --log PATH --row-id ROW_ID --objective-value VALUE [--actual-cost VALUE]` | Mark one pending suggestion as observed. |
 | `bo-forge mark-observed --config PATH --log PATH --row-id ROW_ID --objective NAME=VALUE --objective NAME=VALUE [...] [--actual-cost VALUE]` | Mark a multi-objective pending suggestion observed, optionally with realised cost when cost is configured. |
 | `bo-forge correct-observation --config PATH --log PATH --row-id ROW_ID [--objective-value VALUE] [--objective NAME=VALUE ...] [--actual-cost VALUE] --reason TEXT` | Correct a recorded result and keep the old value and reason in the ledger. |
+| `bo-forge withdraw --config PATH --log PATH --row-id ROW_ID [--actual-cost VALUE] --reason TEXT` | Close a suggested run that will not get a result, so it stops blocking new suggestions. |
 | `bo-forge plot --config PATH --log PATH --kind progress\|diagnostics\|model-diagnostics\|model-comparison\|cost-progress\|replicates\|pareto\|pareto-parallel\|hypervolume\|stage-diagnostics\|fidelity-diagnostics\|fidelity-progress\|context-diagnostics\|qlog-nei-diagnostics --output PATH` | Export one supported campaign figure, including fidelity-distribution diagnostics or target-fidelity progress. |
 
 ## 🧯 CLI Error Output
@@ -780,6 +796,7 @@ the destination must not exist. Back up referenced archives with managed campaig
 - `bo-forge review`: updates `review_status` and `review_note` for one suggested row.
 - `bo-forge mark-observed`: marks one existing pending row as `status=observed`.
 - `bo-forge correct-observation`: replaces recorded results on one observed row.
+- `bo-forge withdraw`: changes one suggested row to `status=withdrawn`.
 - `bo-forge report --output`: writes a report file.
 - `bo-forge plot --output`: writes a figure file.
 

@@ -25,7 +25,7 @@ _OPERATIONS = {
 }
 # Row changes added to schema v2 after its first release. BO Forge versions that do not
 # know an operation refuse the ledger instead of misreading it.
-V2_ROW_OPERATIONS = frozenset({"correct_observation"})
+V2_ROW_OPERATIONS = frozenset({"correct_observation", "withdraw_suggestion"})
 _V2_LIFECYCLE_OPERATIONS = {"adopt", "migrate", "accept_config", "fork"}
 _DEPENDENCIES = {
     "numpy",

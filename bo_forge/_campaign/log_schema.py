@@ -52,8 +52,7 @@ def _validate_structural_log(df: pd.DataFrame) -> None:
     variable_columns, objective_columns = _variable_and_objective_columns(df.columns)
     _validate_structural_variables(df, variable_columns)
     observed = df["status"] == "observed"
-    suggested = df["status"] == "suggested"
-    _validate_structural_objectives(df, objective_columns, observed, suggested)
+    _validate_structural_objectives(df, objective_columns, observed)
     _validate_structural_review(df, observed)
     _validate_structural_replicates(df)
     _validate_structural_numeric_results(df)
@@ -113,7 +112,6 @@ def _validate_structural_objectives(
     df: pd.DataFrame,
     objective_columns: list[str],
     observed: pd.Series,
-    suggested: pd.Series,
 ) -> None:
     for objective in objective_columns:
         objective_blank = df[objective].map(_is_blank)
@@ -123,12 +121,13 @@ def _validate_structural_objectives(
             raise LogValidationError(
                 f"Row '{row_id}' has status='observed' but objective '{objective}' is blank."
             )
-        filled_suggested = suggested & ~objective_blank
-        if filled_suggested.any():
-            row_id = str(df.loc[filled_suggested, "row_id"].iloc[0])
-            value = df.loc[filled_suggested, objective].iloc[0]
+        filled_unmeasured = ~observed & ~objective_blank
+        if filled_unmeasured.any():
+            row_id = str(df.loc[filled_unmeasured, "row_id"].iloc[0])
+            status = df.loc[filled_unmeasured, "status"].iloc[0]
+            value = df.loc[filled_unmeasured, objective].iloc[0]
             raise LogValidationError(
-                f"Row '{row_id}' has status='suggested' but objective '{objective}' "
+                f"Row '{row_id}' has status='{status}' but objective '{objective}' "
                 f"is filled: value={value!r}."
             )
 

@@ -520,7 +520,7 @@ bo-forge mark-observed ... --objective yield_score=71.2 --objective waste_score=
 
 BO Forge refuses to suggest more experiments while there is an outstanding suggestion.
 
-Fix: run that experiment and call `mark_observed()`, or use review decisions when review is enabled. `review_status=rejected` and `review_status=deferred` rows do not block new suggestions.
+Fix: run that experiment and call `mark_observed()`. If the run failed or will not happen, close it with `campaign.withdraw_suggestion(row_id, reason="...")` or `bo-forge withdraw`. You can also use review decisions when review is enabled. `review_status=rejected` and `review_status=deferred` rows do not block new suggestions.
 
 ### `Row '...' violates constraint`
 

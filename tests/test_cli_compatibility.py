@@ -1,7 +1,7 @@
 """Contracts captured before the v3.4.2 command-owner extraction.
 
 The parser baseline is the v3.4.1 capture plus commands added since: ``init-config``
-in v3.4.4, then ``correct-observation``.
+in v3.4.4, then ``correct-observation`` and ``withdraw``.
 """
 
 import argparse
@@ -74,7 +74,7 @@ def test_every_command_dispatches_to_its_owner_and_lifecycle_operation():
     owners = {
         environment: ["doctor", "plot"],
         campaign_commands: ["init-config", "init-log", "suggest", "review", "mark-observed",
-                            "correct-observation"],
+                            "correct-observation", "withdraw"],
         inspection: ["validate", "summary", "status", "next-action", "cost-summary",
                      "replicate-summary", "stage-summary", "fidelity-summary", "fidelity-coverage",
                      "context-summary", "qlog-nei-summary", "model-summary", "model-compare",

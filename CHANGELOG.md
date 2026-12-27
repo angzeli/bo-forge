@@ -7,6 +7,11 @@
   keeps the old value, the new value, and a required reason. CSV columns are unchanged.
   Campaigns need a schema-v2 manifest, and BO Forge v3.4.4 and earlier refuse to load a
   campaign after its first correction.
+- Add `bo-forge withdraw` and `CampaignSession.withdraw_suggestion()`, which close a
+  suggested run that failed or will not happen. The row stays in the log with the new
+  `status=withdrawn`, is left out of the model, and stops blocking new suggestions; its
+  design is not suggested again. An optional actual cost counts against the budget. BO
+  Forge v3.4.4 and earlier refuse a log that contains a withdrawn row.
 
 ## v3.4.4 - Constraint Feasibility, Atomic Exports, And Starter Config
 

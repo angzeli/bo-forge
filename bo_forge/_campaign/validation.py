@@ -28,7 +28,7 @@ REPLICATE_COLUMNS = ["replicate_group", "replicate_index"]
 COST_COLUMNS = ["cost_estimate", "cost_actual"]
 RESULT_COLUMNS = ["predicted_mean", "predicted_std", "acquisition"]
 UTILITY_COLUMNS = ["utility"]
-VALID_STATUSES = {"suggested", "observed"}
+VALID_STATUSES = {"suggested", "observed", "withdrawn"}
 VALID_SOURCES = {
     "manual", "random", "sobol", "log_ei", "qlog_ei", "cost_log_ei", "qlog_nei",
     "replicate_uncertain_best", "qmf_kg",
@@ -619,7 +619,7 @@ def _validate_objective(config: CampaignConfig, df: pd.DataFrame) -> None:
     values = df[objective_name]
     blank = _blank_mask(values)
     observed = df["status"] == "observed"
-    suggested = df["status"] == "suggested"
+    unmeasured = df["status"] != "observed"
 
     missing_observed = observed & blank
     if missing_observed.any():
@@ -629,12 +629,13 @@ def _validate_objective(config: CampaignConfig, df: pd.DataFrame) -> None:
             f"'{objective_name}' is blank."
         )
 
-    filled_suggested = suggested & ~blank
-    if filled_suggested.any():
-        row_id = str(df.loc[filled_suggested, "row_id"].iloc[0])
-        value = df.loc[filled_suggested, objective_name].iloc[0]
+    filled_unmeasured = unmeasured & ~blank
+    if filled_unmeasured.any():
+        row_id = str(df.loc[filled_unmeasured, "row_id"].iloc[0])
+        status = df.loc[filled_unmeasured, "status"].iloc[0]
+        value = df.loc[filled_unmeasured, objective_name].iloc[0]
         raise LogValidationError(
-            f"Row '{row_id}' has status='suggested' but objective "
+            f"Row '{row_id}' has status='{status}' but objective "
             f"'{objective_name}' is filled: value={value!r}."
         )
 
@@ -657,7 +658,7 @@ def _validate_objective(config: CampaignConfig, df: pd.DataFrame) -> None:
 
 def _validate_multi_objectives(config: CampaignConfig, df: pd.DataFrame) -> None:
     observed = df["status"] == "observed"
-    suggested = df["status"] == "suggested"
+    unmeasured = df["status"] != "observed"
     for objective in config.objectives:
         values = df[objective.name]
         blank = _blank_mask(values)
@@ -670,12 +671,13 @@ def _validate_multi_objectives(config: CampaignConfig, df: pd.DataFrame) -> None
                 f"'{objective.name}' is blank."
             )
 
-        filled_suggested = suggested & ~blank
-        if filled_suggested.any():
-            row_id = str(df.loc[filled_suggested, "row_id"].iloc[0])
-            value = df.loc[filled_suggested, objective.name].iloc[0]
+        filled_unmeasured = unmeasured & ~blank
+        if filled_unmeasured.any():
+            row_id = str(df.loc[filled_unmeasured, "row_id"].iloc[0])
+            status = df.loc[filled_unmeasured, "status"].iloc[0]
+            value = df.loc[filled_unmeasured, objective.name].iloc[0]
             raise LogValidationError(
-                f"Row '{row_id}' has status='suggested' but objective "
+                f"Row '{row_id}' has status='{status}' but objective "
                 f"'{objective.name}' is filled: value={value!r}."
             )
 
