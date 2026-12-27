@@ -1,4 +1,4 @@
-# 🧪 BO Forge v3.4.4
+# 🧪 BO Forge v3.5.0
 
 BO Forge helps you run Bayesian optimisation campaigns for real experiments.
 You describe the variables, objectives, and constraints in a YAML config and keep
@@ -7,16 +7,16 @@ models to the observed rows and suggests what to try next. The same `bo_forge`
 package drives the notebook API (`CampaignSession`), the `bo-forge` CLI, and a
 local Streamlit workbench. An experimental FastAPI probe is also included.
 
-**New here? [Start here](START_HERE.md)** to download BO Forge and open the local
+**New here? [Start here](https://github.com/angzeli/bo-forge/blob/main/START_HERE.md)** to download BO Forge and open the local
 Streamlit interface, with no Git experience required.
 
 ## ✨ What's New
 
-**v3.4.4** fixes model-based suggestions that failed when a constraint excluded
-the acquisition optimum, publishes app, service, and report exports atomically,
-and adds `bo-forge init-config` to write a starter campaign config. It also adds
-Python 3.14 support and campaign-log write hardening. YAML/CSV schemas are
-unchanged. See the [CHANGELOG](https://github.com/angzeli/bo-forge/blob/main/CHANGELOG.md) for details and every earlier release.
+**v3.5.0** adds three commands for keeping a campaign log accurate:
+`correct-observation` fixes a wrongly recorded result, `withdraw` closes a run that
+failed, and `import-results` loads results from a CSV. YAML configs and CSV columns
+are unchanged. v3.4.4 and earlier cannot load a campaign once one of these commands
+has changed it, except an import into a campaign without a provenance manifest. See the [CHANGELOG](https://github.com/angzeli/bo-forge/blob/main/CHANGELOG.md) for details and every earlier release.
 
 ---
 
@@ -61,25 +61,24 @@ read-only, rejected, and deferred combination. The primary tested multi-objectiv
 
 ## 🧰 Install
 
-BO Forge is not published on PyPI. Install a tagged GitHub release as shown
-below; replace `v3.4.4` with another tag to pin a different release.
+Install a tagged GitHub release as shown below; replace `v3.5.0` with another tag to pin a different release.
 
 Install the backend package and CLI:
 
 ```bash
-pip install "bo-forge @ git+https://github.com/angzeli/bo-forge@v3.4.4"
+pip install "bo-forge @ git+https://github.com/angzeli/bo-forge@v3.5.0"
 ```
 
 Install the local Streamlit workbench:
 
 ```bash
-pip install "bo-forge[app] @ git+https://github.com/angzeli/bo-forge@v3.4.4"
+pip install "bo-forge[app] @ git+https://github.com/angzeli/bo-forge@v3.5.0"
 ```
 
 Install the experimental API probe:
 
 ```bash
-pip install "bo-forge[api] @ git+https://github.com/angzeli/bo-forge@v3.4.4"
+pip install "bo-forge[api] @ git+https://github.com/angzeli/bo-forge@v3.5.0"
 ```
 
 For local development from a clone:

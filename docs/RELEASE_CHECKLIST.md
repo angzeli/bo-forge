@@ -4,6 +4,17 @@ Preparing a release and publishing a release are separate operations. Required
 CI for the exact release commit is the authoritative gate. Local checks support
 that evidence but do not replace it.
 
+## v3.5.0 Acceptance
+
+The v3.5.0 candidate adds `correct-observation`, `withdraw`, and `import-results`, and is
+the first version meant for PyPI. YAML configs, CSV columns, and the manifest schema
+version are unchanged; `status=withdrawn` and three ledger operations are new.
+
+Acceptance is required Python 3.11/3.12/3.14 CI on the exact release commit, then the tag
+gate for `v3.5.0`, which reruns all 20 notebooks against the built sdist. Before pushing
+the tag, confirm the [one-time PyPI setup](#one-time-pypi-setup), because the same run
+uploads to PyPI. No performance campaign rerun is claimed for this version.
+
 ## v3.4.4 Maintenance Acceptance
 
 The v3.4.4 candidate fixes constrained model-based suggestions, publishes app,
@@ -582,10 +593,9 @@ used for a later manual release must come from the tag-gate run for that exact
 tag, never from a workstation's old `dist/` directory.
 
 Creating a tag, GitHub Release, final announcement, or registry upload requires
-separate explicit authorization. Preparing v3.4.4 does none of those actions.
+separate explicit authorization. Preparing v3.5.0 does none of those actions.
 Pushing a `v*` tag authorizes the PyPI upload as well, unless the `pypi` environment
 requires a reviewer.
 
-After the first successful upload, switch the install commands to
-`pip install bo-forge` and remove the "not published on PyPI" notes from `README.md`
-and `docs/INSTALLATION.md`.
+After the first successful upload, switch the install commands in `README.md` and the
+installation guides to `pip install bo-forge`.

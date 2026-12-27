@@ -1,9 +1,9 @@
-"""BO Forge v3.4.4."""
+"""BO Forge v3.5.0."""
 
 from importlib import import_module
 from typing import TYPE_CHECKING
 
-__version__ = "3.4.4"
+__version__ = "3.5.0"
 
 from bo_forge.config import (
     BOConfig,

@@ -4,7 +4,7 @@ This roadmap is directional, not a release promise. The v3.x train focuses on
 assurance, reproducibility, scientific validation, and maintainability around
 the local YAML/CSV campaign model rather than primarily expanding features.
 
-Current released baseline: `v3.4.4`. The v3.4.x interface line is active.
+Current version: `v3.5.0`, which adds commands that correct, withdraw, and import results.
 The v3.4.2 CLI decomposition is complete; v3.4.3 public Python typing is released,
 with required Python 3.11/3.12 CI passed on the tagged commit.
 The v3.4.4 maintenance patch (constraint-feasible suggestions, atomic exports, and
@@ -38,7 +38,7 @@ publication still requires exact-commit CI and separate authorization.
 
 ```mermaid
 flowchart LR
-    v30["v3.0<br/>Architecture + release assurance"] --> v31["v3.1<br/>Durable campaign provenance"] --> v32["v3.2<br/>Predictive diagnostics correctness"] --> v33["v3.3<br/>Scientific workflow validation"] --> v34["v3.4<br/>Interface + maintenance hardening"]
+    v30["v3.0<br/>Architecture + release assurance"] --> v31["v3.1<br/>Durable campaign provenance"] --> v32["v3.2<br/>Predictive diagnostics correctness"] --> v33["v3.3<br/>Scientific workflow validation"] --> v34["v3.4<br/>Interface + maintenance hardening"] --> v35["v3.5<br/>Campaign log upkeep"]
 
     v300["v3.0.0<br/>Architecture + scientific UX reset"]
     v301["v3.0.1<br/>CI-backed release foundation"]
@@ -62,6 +62,7 @@ flowchart LR
     v343["v3.4.3<br/>Supported public Python typing"]
     v344["v3.4.4<br/>Constraint feasibility + atomic exports"]
     v345["v3.4.5<br/>API boundary disposition"]
+    v350["v3.5.0<br/>Correct, withdraw, import"]
 
     v30 -.-> v300
     v30 -.-> v301
@@ -85,10 +86,12 @@ flowchart LR
     v34 -.-> v343
     v34 -.-> v344
     v34 -.-> v345
+    v35 -.-> v350
 
     class v30,v31,v32 majorDone
     class v33 majorDone
-    class v34 majorActive
+    class v34 majorDone
+    class v35 majorActive
     class v300,v301,v302 patchDone
     class v310,v311,v312,v313 patchDone
     class v320,v321,v322,v323 patchDone
@@ -99,6 +102,7 @@ flowchart LR
     class v342 patchDone
     class v343 patchDone
     class v344 patchDone
+    class v350 patchDone
     class v345 patchFuture
 
     classDef majorDone fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px,color:#111827;
@@ -138,7 +142,9 @@ flowchart LR
 | `v3.4.3` | prepared | Supported public Python typing; local installed acceptance passed, required Python 3.11/3.12 CI passed on the tagged commit |
 | `v3.4.4` | released | Constraint-feasible suggestions, atomic app/service/report exports, `init-config`, Python 3.14 |
 | `v3.4.5` | deferred | API product-boundary disposition; experimental adapter limits retained |
-| `v3.4.x` | active | Structured automation interfaces and maintenance decisions |
+| `v3.4.x` | completed | Structured automation interfaces and maintenance; the v3.4.5 decision stays deferred |
+| `v3.5.0` | implemented | `correct-observation`, `withdraw`, `import-results`, and PyPI upload from the tag gate |
+| `v3.5.x` | active | Keeping campaign logs accurate |
 
 ## v3.0.x - Architecture And Release Assurance
 
@@ -567,6 +573,22 @@ Audit mapping: `OPS-001`.
   storage, authenticated identity, authorization, idempotency, rate limiting,
   persistent audit, multi-worker coordination, backup/restore, and deployment
   observability.
+
+## v3.5.x - Campaign Log Upkeep
+
+Status: active
+
+### v3.5.0 - Corrections, Withdrawals, And Results Import
+
+Status: implemented
+
+- Correct a recorded result or cost, and keep the old value and a reason in the ledger.
+- Withdraw a suggested run that will not get a result, so it stops blocking suggestions.
+- Import results and past experiments from a CSV, writing every row or none.
+- Upload the files the tag gate verified to PyPI when a release tag is pushed.
+- YAML configs, CSV columns, and the manifest schema version are unchanged. v3.4.4 and
+  earlier refuse a log with a `withdrawn` row and a manifest with any of the new
+  operations.
 
 ## Roadmap-Wide Definition Of Done
 
