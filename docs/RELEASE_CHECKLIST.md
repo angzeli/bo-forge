@@ -85,8 +85,7 @@ for this patch.
 
 The v3.3.4 paired local performance comparison against baseline `6c0d57db` passed:
 156/156 processes completed and all 13 case pairs validated. v3.3.x implementation
-is complete. The local release gate must pass before commit; exact-commit CI
-remains pending. The measured candidate archive predates report-validation and
+is complete, and the tag gate passed on the tagged commit. The measured candidate archive predates report-validation and
 interruption-checkpoint fixes plus closeout docs. The measurement worker,
 workloads, and production code are unchanged; the result does not establish
 exact-commit CI. See

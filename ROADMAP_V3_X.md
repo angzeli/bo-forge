@@ -4,16 +4,17 @@ This roadmap is directional, not a release promise. The v3.x train focuses on
 assurance, reproducibility, scientific validation, and maintainability around
 the local YAML/CSV campaign model rather than primarily expanding features.
 
-Current prepared baseline: `v3.4.4`. The v3.4.x interface line is active.
+Current released baseline: `v3.4.4`. The v3.4.x interface line is active.
 The v3.4.2 CLI decomposition is complete; v3.4.3 public Python typing is released,
 with required Python 3.11/3.12 CI passed on the tagged commit.
 The v3.4.4 maintenance patch (constraint-feasible suggestions, atomic exports, and
-the `init-config` starter command) is prepared, with exact-commit CI pending.
+the `init-config` starter command) was released on 2026-11-20 after required CI and
+the tag gate passed on the tagged commit.
 The v3.4.5 API product-boundary disposition is deferred.
 Implementation is complete for v3.3.4 and
 the v3.3.x series. Performance acceptance passed: 156/156 processes completed
-and all 13 case pairs validated. The local release gate must pass before commit;
-exact-commit CI remains pending. The archive-bound same-host comparison against
+and all 13 case pairs validated. The tag gate passed on the tagged v3.3.4 commit.
+The archive-bound same-host comparison against
 `6c0d57db` is recorded in
 [Performance Benchmarks](docs/PERFORMANCE_BENCHMARKS.md).
 The verified v3.3.3 notebook baseline passed all 20 notebooks, with archive
@@ -97,7 +98,7 @@ flowchart LR
     class v341 patchDone
     class v342 patchDone
     class v343 patchDone
-    class v344 patchActive
+    class v344 patchDone
     class v345 patchFuture
 
     classDef majorDone fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px,color:#111827;
@@ -135,7 +136,7 @@ flowchart LR
 | `v3.4.1` | prepared | Non-writing suggestion previews using the existing JSON envelope; append/export flags rejected before loading |
 | `v3.4.2` | implementation complete | CLI command ownership and compatibility hardening; external contracts unchanged |
 | `v3.4.3` | prepared | Supported public Python typing; local installed acceptance passed, required Python 3.11/3.12 CI passed on the tagged commit |
-| `v3.4.4` | prepared | Constraint-feasible suggestions, atomic app/service/report exports, `init-config`, Python 3.14; exact-commit CI pending |
+| `v3.4.4` | released | Constraint-feasible suggestions, atomic app/service/report exports, `init-config`, Python 3.14 |
 | `v3.4.5` | deferred | API product-boundary disposition; experimental adapter limits retained |
 | `v3.4.x` | active | Structured automation interfaces and maintenance decisions |
 
@@ -368,8 +369,7 @@ Audit mapping: diagnostics portion of `SCI-001`.
 Status: completed
 
 Implementation is complete; notebook and paired performance acceptance are verified.
-The local release gate must pass before commit. Exact-commit CI remains pending,
-and publication requires separate authorization.
+The tag gate passed on the tagged v3.3.4 commit.
 
 Audit mapping: closed-loop portion of `SCI-001`, plus `TST-001` and `PERF-001`.
 
@@ -448,8 +448,7 @@ evidence path are recorded above. Earlier failed attempts remain separate eviden
 ### v3.3.4 - Stable Performance Evidence
 
 Status: implementation complete; performance acceptance passed (156/156 processes,
-13/13 valid case pairs). The local release gate must pass before commit.
-Exact-commit CI remains pending; publication is a separate gate.
+13/13 valid case pairs). The tag gate passed on the tagged commit.
 
 - Compare baseline `6c0d57db` and candidate sdists on one host, using isolated
   non-editable environments and excluding environment preparation from timings.
@@ -539,7 +538,7 @@ Audit mapping: `DX-002`.
 
 ### v3.4.4 - Constraint Feasibility And Maintenance
 
-Status: prepared; publication requires separate authorization and exact-commit CI
+Status: released on 2026-11-20
 
 - When constraints reject the acquisition optimum, select model-based
   LogEI/qLogEI, qLogNEI, qLogEHVI, and qLogNEHVI suggestions from a bounded

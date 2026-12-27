@@ -109,8 +109,9 @@ Local v3.4.3 acceptance passed on macOS/Python 3.12, and required Python
 ## Documentation and releases
 
 Update tests with every fixed behavior defect. Update docs only when existing
-wording becomes inaccurate. Release-facing files must not contain private
-author-home paths.
+wording becomes inaccurate. Tests may check the links, commands, versions, and
+files that docs name, but not their wording or release status. Release-facing
+files must not contain private author-home paths.
 
 Preparing a release is distinct from publishing it. A release preparation may
 update version metadata, constraints, CI, tests, docs, and package checks. It

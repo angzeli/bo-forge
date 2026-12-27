@@ -6,10 +6,9 @@ CI threshold or a scientific-quality comparison.
 ## v3.3.4 Same-Host Protocol
 
 **Performance acceptance: passed (156/156 processes; 13/13 valid cases).**
-v3.3.x implementation is complete. The local release gate must pass before commit;
-exact-commit CI remains pending. The measured result below is archive-bound local
-evidence, not exact-commit CI or publication approval.
-Update: required CI later passed on the tagged v3.3.4 commit `363d4b0d`.
+v3.3.x implementation is complete. The measured result below is archive-bound local
+evidence, not exact-commit CI or publication approval. Required CI later passed on
+the tagged v3.3.4 commit `363d4b0d`.
 
 Compare an sdist built from baseline commit `6c0d57db` (v3.3.3) with the v3.3.4
 candidate sdist on the same host. Build the baseline in an isolated detached Git
@@ -165,8 +164,8 @@ portable regression threshold; do not pool machines or infer scientific quality.
 #### Retained Evidence And Readiness
 
 Local retention locations are
-[`reports/performance/v3.3.4/paired-acceptance/`](../reports/performance/v3.3.4/paired-acceptance/)
-and [`reports/performance/v3.3.4/paired-report/`](../reports/performance/v3.3.4/paired-report/).
+`reports/performance/v3.3.4/paired-acceptance/`
+and `reports/performance/v3.3.4/paired-report/`.
 These are ignored local evidence, not committed source or artifacts supplied by
 a normal clone. The report retains `summary.json`, `report.md`, and `samples.csv`;
 the run retains the exact sdists, built wheels, identity/probe records, constraints,
@@ -176,8 +175,6 @@ remains included. The manual workflow will upload its own future run's available
 evidence for 14 days; this local result is not a claim that CI has run.
 
 Performance acceptance has passed and v3.3.x implementation is complete.
-The local release gate must pass before commit. Exact-commit CI remains pending;
-push, tagging, and publication remain separate authorization gates.
 
 The separate verified notebook baseline completed 20/20 full-profile notebooks
 from archive
