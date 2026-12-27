@@ -183,3 +183,24 @@ jobs:
       profile: full
       artifact-name: bo-forge-${{ github.event_name == 'push' && github.ref_name || inputs.ref }}-verified
       source-ref: ${{ needs.validate-tag.outputs.source-ref }}
+
+  publish:
+    name: Publish verified artifacts to PyPI
+    needs: [validate-tag, notebooks]
+    # A manual run validates an existing tag; only pushing a tag publishes it.
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: pypi
+      url: https://pypi.org/p/bo-forge
+    permissions:
+      id-token: write
+    steps:
+      # These are the exact files the jobs above tested. Never rebuild them here.
+      - uses: actions/download-artifact@v7
+        with:
+          name: bo-forge-${{ github.ref_name }}-verified
+          path: dist
+      # Pinned to a commit because this step can publish as bo-forge.
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

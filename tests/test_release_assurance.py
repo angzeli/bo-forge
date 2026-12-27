@@ -240,7 +240,7 @@ def test_beginner_setup_commands_are_current_and_safe() -> None:
     assert "include START_HERE.md" in _read("MANIFEST.in")
 
 
-def test_future_tag_gate_validates_without_publishing() -> None:
+def test_tag_gate_validates_the_exact_tag_before_publishing() -> None:
     workflow = _read(".github/workflows/release-gate.yml")
     workflow_data = _workflow(".github/workflows/release-gate.yml")
 
@@ -268,17 +268,47 @@ def test_future_tag_gate_validates_without_publishing() -> None:
         "pull_request_target",
         "twine upload",
         "gh release",
-        "pypa/gh-action-pypi-publish",
         "softprops/action-gh-release",
-        "id-token: write",
+        "secrets.",
+        "password:",
     )
     for fragment in forbidden:
         assert fragment not in workflow
     assert "from bo_forge_api import create_app" not in workflow
     assert '"${wheel}[app,api]"' not in workflow
     assert "-print -quit" not in workflow
-    assert set(workflow_data["jobs"]) == {"validate-tag", "notebooks"}
+    assert set(workflow_data["jobs"]) == {"validate-tag", "notebooks", "publish"}
     assert int(workflow_data["jobs"]["validate-tag"]["timeout-minutes"]) > 0
+
+
+def test_only_a_pushed_tag_publishes_the_files_the_gate_verified() -> None:
+    workflow = _workflow(".github/workflows/release-gate.yml")
+    jobs = workflow["jobs"]
+    publish = jobs["publish"]
+
+    assert set(publish["needs"]) == set(jobs) - {"publish"}
+    assert publish["if"] == "github.event_name == 'push' && github.ref_type == 'tag'"
+    assert publish["environment"]["name"] == "pypi"
+    assert int(publish["timeout-minutes"]) > 0
+
+    # Only the upload may request the identity PyPI trusts.
+    assert workflow["permissions"] == {"contents": "read"}
+    assert publish["permissions"] == {"id-token": "write"}
+    for path in (PROJECT_ROOT / ".github/workflows").glob("*.yml"):
+        for name, job in _workflow(path.relative_to(PROJECT_ROOT).as_posix())["jobs"].items():
+            if (path.name, name) != ("release-gate.yml", "publish"):
+                assert "id-token" not in job.get("permissions", {}), (path.name, name)
+
+    download, upload = publish["steps"]
+    verified, = [step for step in jobs["validate-tag"]["steps"]
+                 if step.get("uses", "").startswith("actions/upload-artifact@")]
+    assert download["uses"].startswith("actions/download-artifact@")
+    assert download["with"] == {
+        "name": verified["with"]["name"].replace("env.RELEASE_REF", "github.ref_name"),
+        "path": "dist",
+    }
+    assert re.fullmatch(r"pypa/gh-action-pypi-publish@[0-9a-f]{40}", upload["uses"])
+    assert "with" not in upload
 
 
 def test_release_facing_files_do_not_expose_author_home_paths() -> None:
