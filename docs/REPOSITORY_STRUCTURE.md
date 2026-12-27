@@ -114,6 +114,8 @@ The compatibility facades and remaining focused modules include:
 - `provenance.py`: public inspection, recovery, adoption, migration, formatting, and fork facade.
 - `_campaign/provenance_lifecycle.py`, `provenance_v2.py`, and `provenance_fork.py`:
   preview/apply lifecycle transactions, schema-v2 metadata/archives, and child publication.
+- `_campaign/row_changes.py` and `result_import.py`: corrections, withdrawals, and
+  results import, recorded in the provenance ledger.
 - `_cli/provenance_lifecycle.py`: preview-first lifecycle command adapters.
 - `bo_forge_api/provenance.py` and `bo_forge_app/ui/provenance.py`:
   root-bounded API lifecycle routes and Streamlit preview/confirm/reload controls.

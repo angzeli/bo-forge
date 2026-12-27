@@ -1,9 +1,14 @@
 # 🧾 CSV Schema Reference
 
-BO Forge campaign logs are plain CSV files. The schema is deliberately strict so a campaign can be resumed safely after manual edits.
+BO Forge campaign logs are plain CSV files with a deliberately strict schema.
 
-Provenance-managed campaigns add a JSON sidecar beside the log; they do not add
-or change any CSV columns. See [PROVENANCE.md](PROVENANCE.md).
+Campaigns created with `bo-forge init-log` add a JSON sidecar beside the log; it does not
+add or change any CSV columns. Do not edit the CSV of these campaigns by hand: the log
+would no longer match its sidecar and the campaign refuses to load. Record results with
+`mark-observed`, correct them with `correct-observation`, and add several at once with
+[`import-results`](#-importing-results). See [PROVENANCE.md](PROVENANCE.md).
+
+A log without a sidecar can be edited by hand and is validated when it is loaded.
 
 ## 📐 Canonical Column Order
 
@@ -102,7 +107,7 @@ Observed rows:
 
 - `status` must be `observed`.
 - The objective cell must contain a numeric value.
-- Manually entered historical rows should use `source=manual`.
+- Historical rows added with `import-results` or entered by hand use `source=manual`.
 - Rows that started as suggestions keep their original `row_id`, `iteration`, `source`, and variable values.
 - For review-enabled campaigns, observed rows must have `review_status=accepted`.
 - For cost-aware campaigns, `cost_actual` may be filled when the experiment is marked observed.
@@ -264,6 +269,30 @@ Rules:
 Unsupported contextual combinations remain intentional: `context:` cannot be
 combined with `objectives:`, `stages:`, `fidelity:`,
 `bo.acquisition: qlog_nei`, or `bo.acquisition: qlog_nehvi`.
+
+## 📥 Importing Results
+
+`bo-forge import-results` and `CampaignSession.import_results()` read a CSV with any of
+the campaign's own columns. The file `bo-forge suggest --output` writes works once its
+results are filled in, and so does a shorter one:
+
+```text
+row_id,precursor_ratio,annealing_temperature,activity
+3f2a9c,,,1.95
+,0.42,510,1.61
+```
+
+Each row does one of three things, shown by a preview before anything is written:
+
+- `fill`: `row_id` matches a suggested row, which becomes `observed`. Variable values may
+  be left out; if they are present they must agree with the logged design.
+- `add`: any other row becomes a new `observed` row with `source=manual`. Every active
+  variable needs a value, and a missing `row_id` is assigned.
+- `skip`: `row_id` matches a logged row, and the file has no result yet or the same result.
+
+Objectives must be all filled or all blank. Structured campaigns need `stage` on added
+rows. `replicate_group`, `replicate_index`, and `cost_actual` are used when the campaign
+has them, and the other campaign columns are ignored. One bad row stops the whole import.
 
 ## 🔁 Suggested To Observed Transition
 

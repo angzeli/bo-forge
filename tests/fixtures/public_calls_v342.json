@@ -421,6 +421,32 @@
       "required": false
     }
   ],
+  "CampaignSession.import_results": [
+    {
+      "default": null,
+      "kind": "POSITIONAL_OR_KEYWORD",
+      "name": "self",
+      "required": true
+    },
+    {
+      "default": null,
+      "kind": "POSITIONAL_OR_KEYWORD",
+      "name": "path",
+      "required": true
+    },
+    {
+      "default": "False",
+      "kind": "KEYWORD_ONLY",
+      "name": "apply",
+      "required": false
+    },
+    {
+      "default": "None",
+      "kind": "KEYWORD_ONLY",
+      "name": "expected_log_fingerprint",
+      "required": false
+    }
+  ],
   "CampaignSession.initialize": [
     {
       "default": null,
