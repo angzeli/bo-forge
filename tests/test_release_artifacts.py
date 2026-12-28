@@ -215,11 +215,8 @@ def test_qlog_nehvi_assets_and_scope_doc_are_release_files() -> None:
 def test_install_guides_cover_core_app_and_api(relative_path: str) -> None:
     content = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
 
-    for requirement in ("bo-forge", "bo-forge[app]", "bo-forge[api]"):
-        assert (
-            f'pip install "{requirement} @ git+https://github.com/angzeli/bo-forge'
-            f'@v{PROJECT_VERSION}"'
-        ) in content
+    for requirement in ("bo-forge", '"bo-forge[app]"', '"bo-forge[api]"'):
+        assert f"pip install {requirement}\n" in content
 
 def test_botorch_minor_version_is_bounded_for_optimizer_compatibility() -> None:
     pyproject = (PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8")

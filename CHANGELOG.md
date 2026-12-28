@@ -1,5 +1,9 @@
 # 📝 BO Forge Changelog
 
+## Unreleased
+
+- Install instructions use `pip install bo-forge` from PyPI instead of a GitHub tag.
+
 ## v3.5.0 - Corrections, Withdrawals, And Results Import
 
 - Add `bo-forge correct-observation` and `CampaignSession.correct_observation()`, which

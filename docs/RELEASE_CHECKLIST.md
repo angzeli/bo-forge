@@ -596,6 +596,3 @@ Creating a tag, GitHub Release, final announcement, or registry upload requires
 separate explicit authorization. Preparing v3.5.0 does none of those actions.
 Pushing a `v*` tag authorizes the PyPI upload as well, unless the `pypi` environment
 requires a reviewer.
-
-After the first successful upload, switch the install commands in `README.md` and the
-installation guides to `pip install bo-forge`.

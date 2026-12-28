@@ -98,7 +98,7 @@ def test_command_check_reads_the_documented_commands() -> None:
 @pytest.mark.parametrize("path", CURRENT_DOCS, ids=_doc_id)
 def test_install_pins_and_example_files_are_current(path: Path) -> None:
     content = path.read_text(encoding="utf-8")
-    pins = set(re.findall(r"github\.com/angzeli/bo-forge@v([\d.]+\d)", content))
+    pins = set(re.findall(r"bo-forge(?:\[\w+\])?(?:@v|==)([\d.]+\d)", content))
     assert pins <= {bo_forge.__version__}
     files = set(re.findall(
         r"(?:configs/\d\d_\w+\.yaml|notebooks/\d\d_\w+\.ipynb|"
