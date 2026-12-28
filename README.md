@@ -61,24 +61,24 @@ read-only, rejected, and deferred combination. The primary tested multi-objectiv
 
 ## 🧰 Install
 
-Install a tagged GitHub release as shown below; replace `v3.5.0` with another tag to pin a different release.
+These commands install the latest release from [PyPI](https://pypi.org/project/bo-forge/). To pin a release, name its version: `pip install "bo-forge==3.5.0"`. Releases before v3.5.0 are only on GitHub.
 
 Install the backend package and CLI:
 
 ```bash
-pip install "bo-forge @ git+https://github.com/angzeli/bo-forge@v3.5.0"
+pip install bo-forge
 ```
 
 Install the local Streamlit workbench:
 
 ```bash
-pip install "bo-forge[app] @ git+https://github.com/angzeli/bo-forge@v3.5.0"
+pip install "bo-forge[app]"
 ```
 
 Install the experimental API probe:
 
 ```bash
-pip install "bo-forge[api] @ git+https://github.com/angzeli/bo-forge@v3.5.0"
+pip install "bo-forge[api]"
 ```
 
 For local development from a clone:

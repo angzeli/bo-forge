@@ -176,9 +176,9 @@ installs also pass `--torch-backend cpu`.
 For installed use, the stable commands are:
 
 ```bash
-pip install "bo-forge @ git+https://github.com/angzeli/bo-forge@v3.5.0"
-pip install "bo-forge[app] @ git+https://github.com/angzeli/bo-forge@v3.5.0"
-pip install "bo-forge[api] @ git+https://github.com/angzeli/bo-forge@v3.5.0"
+pip install bo-forge
+pip install "bo-forge[app]"
+pip install "bo-forge[api]"
 bo-forge --version
 bo-forge-app
 bo-forge-api --help

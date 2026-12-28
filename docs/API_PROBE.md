@@ -20,7 +20,7 @@ probe directly to the public internet.
 ## Install
 
 ```bash
-pip install "bo-forge[api] @ git+https://github.com/angzeli/bo-forge@v3.5.0"
+pip install "bo-forge[api]"
 ```
 
 From a development checkout:

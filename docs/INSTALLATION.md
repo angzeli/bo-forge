@@ -2,7 +2,7 @@
 
 This page shows the recommended `pip install` paths for BO Forge v3.5.0.
 
-Install a tagged GitHub release as shown below; replace `v3.5.0` with another tag to pin a different release.
+These commands install the latest release from [PyPI](https://pypi.org/project/bo-forge/). To pin a release, name its version: `pip install "bo-forge==3.5.0"`. Releases before v3.5.0 are only on GitHub; install one from its tag with `pip install "bo-forge @ git+https://github.com/angzeli/bo-forge@<tag>"`.
 
 The optional [benchmark workflow](BENCHMARKS.md) is source-only: use a checkout
 or extracted sdist and run `python -m benchmarks --help` from its root with BO
@@ -27,7 +27,7 @@ source .venv/bin/activate
 Install BO Forge:
 
 ```bash
-pip install "bo-forge @ git+https://github.com/angzeli/bo-forge@v3.5.0"
+pip install bo-forge
 ```
 
 Check the install:
@@ -48,7 +48,7 @@ If you want the local app as well, install the app extra:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install "bo-forge[app] @ git+https://github.com/angzeli/bo-forge@v3.5.0"
+pip install "bo-forge[app]"
 ```
 
 Check the install:
@@ -87,7 +87,7 @@ If you want the optional FastAPI probe, install the API extra:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install "bo-forge[api] @ git+https://github.com/angzeli/bo-forge@v3.5.0"
+pip install "bo-forge[api]"
 ```
 
 Check the launcher:
@@ -216,4 +216,4 @@ python -m bo_forge doctor
 
 If `pip check` reports dependency conflicts, fix those before using the environment for release validation.
 
-If `bo-forge-app` reports that Streamlit is not installed, install the app extra with `pip install "bo-forge[app] @ git+https://github.com/angzeli/bo-forge@v3.5.0"`.
+If `bo-forge-app` reports that Streamlit is not installed, install the app extra with `pip install "bo-forge[app]"`.
